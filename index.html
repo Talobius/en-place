@@ -234,16 +234,22 @@ main.full{padding:0;max-width:none}
 .stu{width:100%;border-collapse:collapse;font-size:15px}
 .stu th{text-align:left;font:800 13px var(--fh);color:var(--mut);padding:6px;border-bottom:2px solid var(--line);white-space:nowrap}
 .stu td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
-.nmf{display:flex;gap:6px}.nmf input{width:130px}
+.nmf{display:flex;gap:6px}.nmf input{width:118px}
 .stu select{padding:0 8px}
 .stu td .ck{min-height:32px;font-size:14px;white-space:nowrap}
+.pl2{display:flex;gap:4px 14px;flex-wrap:nowrap}
+@media(max-width:700px){.pl2{flex-wrap:wrap}}
+.sth{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 8px}.sth .tgl{margin:0;flex:1 1 300px}
+.srch{position:relative;flex:0 1 260px}.srch input{width:100%;padding-left:34px}.srch::before{content:'';position:absolute;left:12px;top:50%;width:11px;height:11px;border:2px solid var(--mut);border-radius:50%;transform:translateY(-62%)}.srch::after{content:'';position:absolute;left:23px;top:50%;width:6px;height:2px;background:var(--mut);transform:translateY(5px) rotate(45deg)}
+.stu tr.nohit{display:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tgs{display:flex;gap:4px}
 .tg{min-height:36px;width:40px;padding:0;font-size:18px;background:#fff;box-shadow:none}
 .tg:not([aria-pressed=true])>*,.tg:not([aria-pressed=true]){filter:grayscale(1);opacity:.45}
 .tg:not([aria-pressed=true]):hover{opacity:.8}
 .tg[aria-pressed=true]{background:var(--accS);border-color:var(--acc);color:var(--accD);filter:none;opacity:1}
 .tgl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:14px;color:var(--mut)}
-.stu .n{width:170px}
+.stu .n{width:150px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-top:18px}
 .pair{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .pair .pt{color:var(--mut)}
@@ -412,6 +418,20 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #bfdbfe;border-top-color:#2563eb;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
 @keyframes spin{to{transform:rotate(360deg)}}
 #print{display:none;color-scheme:light}
+/* Tablette : l'en-tête tient sur 2 lignes (logo, classe, boutons / onglets). */
+@media(max-width:1000px){
+ .top{gap:8px 12px;padding:8px 14px}.top .tr{margin-left:auto}.top .tabs{order:5;flex-basis:100%;justify-content:center}
+}
+/* Téléphone : tout se resserre, le plan défile dans son cadre au lieu de devenir illisible. */
+@media(max-width:600px){
+ .logo span,.tabs .lg{display:none}
+ .top{padding:6px 10px;gap:6px 8px}.top .tr{gap:4px}.top .tr button{min-height:38px;padding:0 10px;font-size:14px}
+ .clsb{max-width:150px}
+ .tabs{justify-content:space-between;gap:2px}.tabs a{padding:7px 5px;gap:5px;font-size:14px}.tabs a::before{width:7px;height:7px}
+ main{padding:10px}.stage{padding:8px;border-radius:14px}.card{padding:14px}
+ .bar{gap:6px}.bar button,.bar select{min-height:40px;font-size:14px;padding:0 11px}
+ .sth .srch{flex:1 1 100%}
+}
 @media print{
  body.printing>*:not(#print){display:none!important}
  body.printing{background:#fff}
@@ -432,7 +452,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
   <a class="logo" href="#plan" aria-label="En place !"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--acc)"/><rect x="7" y="7" width="20" height="3.2" rx="1.6" fill="#fff" opacity=".55"/><rect x="7" y="14" width="8.5" height="5.5" rx="2" fill="#fff"/><rect x="18.5" y="14" width="8.5" height="5.5" rx="2" fill="#fff"/><rect x="7" y="22" width="8.5" height="5.5" rx="2" fill="#fff"/><rect x="18.5" y="22" width="8.5" height="5.5" rx="2" fill="#fff" opacity=".55"/></svg><span>En place<b>!</b></span></a>
   <div class="cm" id="cm"><button id="cls-btn" class="clsb" aria-haspopup="menu" aria-expanded="false" aria-controls="cls-menu" title="Changer de classe, en créer, en importer"><i class="dot"></i><span id="cls-nm">Classe</span><span class="car" aria-hidden="true">▼</span></button><div id="cls-menu" class="menu" role="menu" hidden></div></div>
   <nav class="tabs" aria-label="Sections">
-    <a href="#plan">Plan de classe</a><a href="#eleves">Élèves</a><a href="#hasard">Hasard</a><a href="#ardoise">Ardoise</a><a href="#salles">Salles</a>
+    <a href="#plan"><span>Plan<span class="lg"> de classe</span></span></a><a href="#eleves">Élèves</a><a href="#hasard">Hasard</a><a href="#ardoise">Ardoise</a><a href="#salles">Salles</a>
   </nav>
   <div class="tr">
     <button id="pill" class="pill" hidden title="Revenir au minuteur"></button>
@@ -496,13 +516,14 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
   <section class="card">
     <h2>Élèves et besoins de placement <span id="st-nb" class="cnt"></span></h2>
     <p class="mut">Le rang imposé, « seul à sa table » et l'AESH sont toujours respectés en priorité. Les profils servent aux règles plus bas ; clique sur un pictogramme pour l'activer.</p>
-    <p class="tgl" id="tg-leg"></p>
+    <div class="sth"><p class="tgl" id="tg-leg"></p><label class="srch"><span class="vh">Rechercher un élève</span><input id="st-q" type="search" placeholder="Rechercher un élève" autocomplete="off"></label></div>
     <div class="scroll"><table class="stu"><thead><tr><th>Élève</th><th>Genre</th><th>Rang imposé</th><th>Placement</th><th>Profil</th><th>Note</th><th></th></tr></thead><tbody id="st-body"></tbody></table></div>
   </section>
   <div class="cols">
     <section class="card"><h2>Élèves à séparer ou à réunir</h2><p class="mut">« Pas à côté » : jamais voisins directs. « Loin » : ni voisins, ni juste devant ou derrière.</p><div id="pairs"></div>
       <form id="pair-f" class="pf"><select id="pa" aria-label="Premier élève"></select><select id="pt" aria-label="Contrainte"><option value="apart">pas à côté de</option><option value="far">loin de</option><option value="together">à côté de</option></select><select id="pb" aria-label="Second élève"></select><button class="pri">Ajouter</button></form></section>
-    <section class="card"><h2>Règles par profil</h2><p class="mut">Stricte : toujours cherchée. Forte : presque toujours. Préférence : si la place le permet.</p><div id="rules"></div></section>
+    <section class="card"><h2>Règles de placement <span id="rl-cl" class="cnt"></span></h2><p class="mut">Elles ne valent que pour cette classe ; une nouvelle classe reprend les derniers réglages faits. Stricte : toujours cherchée. Forte : presque toujours. Préférence : si la place le permet.</p><div id="rules"></div>
+      <div class="row" style="margin-top:12px"><button id="rl-all">Appliquer à toutes mes classes</button><button id="rl-rst">Réglages de départ</button></div></section>
   </div>
 </section>
 
@@ -675,7 +696,10 @@ function mini(r){
 
 /* ---------- état ---------- */
 let S=null, cur='plan', pick=null, selRoom=null, selItem=null, selOp=null, hzTab='roue';
-const undoStack=[];
+const undoStack=[], UKEY='en-place-v1-annuler';
+/* Historique d'Annuler gardé dans ce navigateur : il ne sert que si les données n'ont pas changé ailleurs depuis (même horodatage). */
+function saveUndo(){try{let L=undoStack.slice(), t;while((t=JSON.stringify({t:S._t,L})).length>1500000&&L.length) L=L.slice(1);localStorage.setItem(UKEY,t)}catch(e){}}
+function loadUndo(){try{const h=JSON.parse(localStorage.getItem(UKEY)||'null');undoStack.length=0;if(h&&h.t===S._t&&Array.isArray(h.L)) undoStack.push(...h.L)}catch(e){}$('#undo')&&($('#undo').disabled=!undoStack.length)}
 let saveT=0, storeWarned=false;
 /* Lanceur Applis Pro : quand l'appli est servie par lui, les données vont aussi dans son dossier « donnees » (elles suivent la clé USB). */
 let HOST=null, hostWarned=false;
@@ -690,7 +714,7 @@ function pushHost(txt,keep){
   .catch(()=>{if(!hostWarned&&!keep){hostWarned=true;toast('Applis Pro est fermé : tes changements restent dans ce navigateur. Rouvre Applis Pro pour les enregistrer dans son dossier.')}})}
 function writeNow(keep){
  saveT=0;S._t=Date.now();const t=JSON.stringify(S);
- try{localStorage.setItem(KEY,t);if(HOST) localStorage.setItem(KEY+'-src',HOST.donnees)}catch(e){if(!storeWarned&&!HOST){storeWarned=true;toast('Ce navigateur ne garde pas les données : pense à télécharger une sauvegarde.')}}
+ try{localStorage.setItem(KEY,t);if(HOST) localStorage.setItem(KEY+'-src',HOST.donnees);saveUndo()}catch(e){if(!storeWarned&&!HOST){storeWarned=true;toast('Ce navigateur ne garde pas les données : pense à télécharger une sauvegarde.')}}
  pushHost(t,keep)}
 function save(){clearTimeout(saveT);saveT=setTimeout(writeNow,250)}
 addEventListener('pagehide',()=>{if(saveT){clearTimeout(saveT);writeNow(true)}});
@@ -698,11 +722,13 @@ function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):nul
 // En place ! ouvert dans deux fenêtres : chacune reprend ce que l'autre vient d'enregistrer, au lieu de l'écraser ensuite.
 addEventListener('storage',e=>{
  if(e.key!==KEY||!e.newValue||!S) return;let d;try{d=JSON.parse(e.newValue)}catch(_){return}
- if((d._t||0)<=(S._t||0)) return;clearTimeout(saveT);saveT=0;S=norm(d);pick=null;selItem=null;selOp=null;
+ if((d._t||0)<=(S._t||0)) return;clearTimeout(saveT);saveT=0;S=norm(d);pick=null;selItem=null;selOp=null;setTimeout(loadUndo,50);
  if(!inField(document.activeElement)) renderAll();else renderHeader()});
 function snap(){undoStack.push(JSON.stringify({classes:S.classes,rooms:S.rooms,defaultRoom:S.defaultRoom,rules:S.rules,classId:S.classId,signals:S.signals}));if(undoStack.length>60) undoStack.shift();$('#undo').disabled=false}
 function undo(){const t=undoStack.pop();if(!t) return;Object.assign(S,JSON.parse(t));S=norm(S);pick=null;save();renderAll();toast('Modification annulée')}
 const cls=()=>S.classes.find(c=>c.id===S.classId)||null;
+/* Règles de placement d'une classe (une classe créée depuis reprend les derniers réglages faits, gardés dans S.rules). */
+const rulesOf=c=>c.rules||(c.rules={...R0,...S.rules});
 const plan=(c=cls())=>c?(c.plans.find(p=>p.id===c.planId)||c.plans[0]):null;
 const room=id=>S.rooms.find(r=>r.id===id)||S.rooms.find(r=>r.id===S.defaultRoom)||S.rooms[0];
 const stu=x=>({id:uid(),first:x.first||'',last:x.last||'',g:x.g||'',rank:'',alone:false,aesh:false,tags:[],note:''});
@@ -729,7 +755,7 @@ function norm(d){
   let plans=(c.plans||[]).map(p=>({id:p.id||uid(),name:p.name||'Plan',roomId:p.roomId||s.defaultRoom,assign:p.assign||{},locked:Array.isArray(p.locked)?p.locked:[]}));
   if(!plans.length) plans=[{id:uid(),name:'Plan principal',roomId:s.defaultRoom,assign:{},locked:[]}];
   return {id:c.id||uid(),name:c.name||'Classe',col:/^#[0-9a-f]{6}$/i.test(c.col||'')?c.col:CPAL[ci%CPAL.length],students:st,pairs:(c.pairs||[]).filter(p=>p&&p.a&&p.b),plans,planId:plans.some(p=>p.id===c.planId)?c.planId:plans[0].id,
-   abs:c.abs||{d:'',ids:[]},out:c.out||[],norep:!!c.norep,order:c.order||null,groups:c.groups||null,gopt:c.gopt||null,sample:!!c.sample}});
+   abs:c.abs||{d:'',ids:[]},out:c.out||[],norep:!!c.norep,order:c.order||null,groups:c.groups||null,gopt:c.gopt||null,sample:!!c.sample,rules:{...s.rules,...(c.rules||{})}}});
  if(!s.classes.some(c=>c.id===s.classId)) s.classId=s.classes[0]?.id||null;
  return s}
 
@@ -791,7 +817,7 @@ function ctx(c,p){
  const occIdx=new Map(occ.map((o,i)=>[o.id,i]));
  occ.forEach(o=>{if(o.aesh) o.of=occIdx.get(o.aesh.id)});
  let maxRank=1;seats.forEach(s=>{if(!s.off&&s.rank>maxRank) maxRank=s.rank});
- return {r,seats,N,idx,sideM,nearM,sideOf,tableOf,sidePairs,occ,occIdx,maxRank,pairs:c.pairs,R:S.rules,nm:namer(c,'auto')}}
+ return {r,seats,N,idx,sideM,nearM,sideOf,tableOf,sidePairs,occ,occIdx,maxRank,pairs:c.pairs,R:rulesOf(c),nm:namer(c,'auto')}}
 function evaluate(C,occAt,detail){
  const {N,seats,occ,sideM,nearM,sideOf,tableOf,R,nm}=C, seatOf=new Int16Array(occ.length).fill(-1);
  for(let i=0;i<N;i++) if(occAt[i]>=0) seatOf[occAt[i]]=i;
@@ -1102,7 +1128,7 @@ function rowHtml(s){
  return `<tr data-id="${s.id}"><td><div class="nmf"><input class="f" value="${esc(s.first)}" aria-label="Prénom" placeholder="Prénom"><input class="l" value="${esc(s.last)}" aria-label="Nom" placeholder="Nom"></div></td>
  <td><select class="g" aria-label="Genre">${[['','—'],['F','Fille'],['G','Garçon']].map(([v,t])=>`<option value="${v}"${s.g===v?' selected':''}>${t}</option>`).join('')}</select></td>
  <td><select class="r" aria-label="Rang imposé">${RANKS.map(([v,t])=>`<option value="${v}"${s.rank===v?' selected':''}>${t}</option>`).join('')}</select></td>
- <td><label class="ck"><input type="checkbox" class="a"${s.alone?' checked':''}> Seul à sa table</label><br><label class="ck"><input type="checkbox" class="h"${s.aesh?' checked':''}> AESH à côté</label></td>
+ <td><div class="pl2"><label class="ck"><input type="checkbox" class="a"${s.alone?' checked':''}> Seul à sa table</label><label class="ck" title="Un AESH s'assoit à côté de cet élève"><input type="checkbox" class="h"${s.aesh?' checked':''}> AESH</label></div></td>
  <td><div class="tgs">${TAGS.map(([k,t,col])=>`<button type="button" class="tg" data-t="${k}" aria-pressed="${s.tags.includes(k)}" title="${t}" aria-label="${t}">${col}</button>`).join('')}</div></td>
  <td><input class="n" value="${esc(s.note)}" placeholder="Ex. : lunettes" aria-label="Note"></td>
  <td><button class="warn x" aria-label="Retirer ${esc(full(s))}">Retirer</button></td></tr>`}
@@ -1112,14 +1138,25 @@ function renderEleves(){
  $('#st-nb').textContent=`(${c.students.length})`;
  $('#st-body').innerHTML=c.students.map(rowHtml).join('')||'<tr><td colspan="7" class="mut">Aucun élève. Commence par « Coller une liste ».</td></tr>';
  $('#tg-leg').innerHTML=TAGS.map(t=>`<span>${t[2]} ${t[1]}</span>`).join('');
- renderPairs();renderRules()}
+ filterSt();renderPairs();renderRules()}
+/* Recherche : prénom, nom ou note, sans tenir compte des accents ni des majuscules. */
+const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filterSt(){
+ const q=fold($('#st-q').value.trim()), c=cls();$('#st-nohit')?.remove();if(!c) return;let n=0;
+ $$('#st-body tr[data-id]').forEach(tr=>{const s=c.students.find(x=>x.id===tr.dataset.id), ok=!q||!s||q.split(/\s+/).every(w=>fold(s.first+' '+s.last+' '+s.note).includes(w));tr.classList.toggle('nohit',!ok);if(ok) n++});
+ $('#st-nb').textContent=q?`(${n} sur ${c.students.length})`:`(${c.students.length})`;
+ if(q&&!n) $('#st-body').insertAdjacentHTML('beforeend',`<tr id="st-nohit"><td colspan="7" class="mut">Aucun élève ne correspond à « ${esc($('#st-q').value.trim())} ».</td></tr>`)}
+$('#st-q').addEventListener('input',filterSt);
+$('#st-q').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.value){e.preventDefault();e.stopPropagation();e.target.value='';filterSt()}});
 function renderPairs(){
  const c=cls(), m=new Map(c.students.map(s=>[s.id,full(s)]));
  $('#pairs').innerHTML=c.pairs.length?c.pairs.map((p,i)=>`<div class="pair"><b>${esc(m.get(p.a)||'?')}</b><span class="pt">${PT[p.t]||''}</span><b>${esc(m.get(p.b)||'?')}</b><span class="sp"></span><button class="warn" data-i="${i}" aria-label="Supprimer cette contrainte">Retirer</button></div>`).join(''):'<p class="mut">Aucune contrainte pour l\'instant.</p>';
  const opts=sortSt(c.students.slice()).map(s=>`<option value="${s.id}">${esc(full(s))}</option>`).join('');
  const a=$('#pa').value, b=$('#pb').value;$('#pa').innerHTML=opts;$('#pb').innerHTML=opts;if(a) $('#pa').value=a;if(b) $('#pb').value=b;else if(c.students.length>1) $('#pb').selectedIndex=1}
 function renderRules(){
- $('#rules').innerHTML=RULES.map(([k,t])=>`<div class="rul"><span>${t}</span><select data-k="${k}" aria-label="${esc(t)}">${LVL.map((l,i)=>`<option value="${i}"${S.rules[k]===i?' selected':''}>${l}</option>`).join('')}</select></div>`).join('')}
+ const c=cls();if(!c) return;const R=rulesOf(c);
+ $('#rules').innerHTML=RULES.map(([k,t])=>`<div class="rul"><span>${t}</span><select data-k="${k}" aria-label="${esc(t)}">${LVL.map((l,i)=>`<option value="${i}"${R[k]===i?' selected':''}>${l}</option>`).join('')}</select></div>`).join('');
+ $('#rl-cl').textContent=c.name;$('#rl-all').hidden=S.classes.length<2}
 $('#st-body').addEventListener('change',e=>{
  const tr=e.target.closest('tr[data-id]');if(!tr) return;const c=cls(), s=c.students.find(x=>x.id===tr.dataset.id);if(!s) return;const t=e.target;
  snap();
@@ -1141,9 +1178,13 @@ $('#pairs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if
 $('#pair-f').onsubmit=e=>{e.preventDefault();const c=cls(), a=$('#pa').value, b=$('#pb').value, t=$('#pt').value;
  if(!a||!b||a===b){toast('Choisis deux élèves différents');return}
  snap();c.pairs=c.pairs.filter(p=>!((p.a===a&&p.b===b)||(p.a===b&&p.b===a)));c.pairs.push({a,b,t});save();renderPairs()};
-$('#rules').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k) return;snap();S.rules[k]=+e.target.value;save()});
-$('#cl-name').onchange=e=>{const c=cls();snap();c.name=e.target.value.trim()||'Classe';save();renderHeader()};
-$('#cl-add').onclick=()=>{const c=cls();snap();const s=stu({});c.students.push(s);c.sample=false;save();renderEleves();$(`tr[data-id="${s.id}"] .f`)?.focus()};
+$('#rules').addEventListener('change',e=>{const k=e.target.dataset.k, c=cls();if(!k||!c) return;snap();rulesOf(c)[k]=+e.target.value;S.rules={...c.rules};save()});
+$('#rl-all').onclick=async()=>{const c=cls();if(!c) return;const o=S.classes.filter(x=>x!==c);
+ if(!await ask(`Donner les règles de « ${c.name} » à ${o.length>1?'tes '+o.length+' autres classes':'« '+o[0].name+' »'} ? Leurs élèves ne bougent pas tant que tu ne relances pas un placement.`,'Appliquer')) return;
+ snap();o.forEach(x=>x.rules={...rulesOf(c)});S.rules={...c.rules};save();toast(`Règles appliquées à toutes tes classes`,'Annuler',undo)};
+$('#rl-rst').onclick=()=>{const c=cls();if(!c) return;snap();c.rules={...R0};S.rules={...R0};save();renderRules();toast(`Règles de départ remises pour « ${c.name} »`,'Annuler',undo)};
+$('#cl-name').onchange=e=>{const c=cls();snap();c.name=e.target.value.trim()||'Classe';save();renderHeader();$('#rl-cl').textContent=c.name};
+$('#cl-add').onclick=()=>{const c=cls();snap();$('#st-q').value='';const s=stu({});c.students.push(s);c.sample=false;save();renderEleves();$(`tr[data-id="${s.id}"] .f`)?.focus()};
 $('#cl-sort').onclick=()=>{const c=cls();snap();sortSt(c.students);save();renderEleves()};
 $('#cl-imp').onclick=()=>importDlg('add');
 $('#cl-new').onclick=()=>importDlg('new');
@@ -1568,22 +1609,28 @@ $('#bd-full').onclick=()=>fullscreen($('#board'));
 $('#bd-hide').onclick=()=>{S.board.dock=false;save();renderBoard()};
 $('#bd-show').onclick=()=>{S.board.dock=true;save();renderBoard()};
 /* dessin */
-const cv=$('#draw'), pen={on:false,er:false,color:'#ffffff'};let drawing=null;
+const cv=$('#draw'), pen={on:false,er:false,color:'#ffffff'}, DKEY='en-place-v1-dessin';let drawing=null, inkImg=null, inkT=0;
+/* Dessin enregistré dans ce navigateur (image), puis redessiné à la taille de l'ardoise à la prochaine ouverture. */
+function saveInk(){clearTimeout(inkT);inkT=setTimeout(()=>{try{const x=cv.getContext('2d'), d=x.getImageData(0,0,cv.width,cv.height).data;let any=false;for(let i=3;i<d.length;i+=4) if(d[i]){any=true;break}
+ if(any) localStorage.setItem(DKEY,cv.toDataURL('image/png'));else localStorage.removeItem(DKEY)}catch(e){}},400)}
+function applyInk(){if(!cvSized||!inkImg||!inkImg.complete||!inkImg.naturalWidth) return;const k=cv.width/inkImg.naturalWidth;cv.getContext('2d').drawImage(inkImg,0,0,inkImg.naturalWidth*k,inkImg.naturalHeight*k);inkImg=null}
+let cvSized=false;try{const u=localStorage.getItem(DKEY);if(u){inkImg=new Image();inkImg.onload=applyInk;inkImg.src=u}}catch(e){}
+addEventListener('pagehide',()=>{if(inkT){clearTimeout(inkT);inkT=0;try{localStorage.setItem(DKEY,cv.toDataURL('image/png'))}catch(e){}}});
 function sizeCanvas(){
  const r=$('#board').getBoundingClientRect(), d=devicePixelRatio||1;if(!r.width) return;
- const Wd=Math.round(r.width*d), Hd=Math.round(r.height*d);if(cv.width===Wd&&cv.height===Hd) return;
+ const Wd=Math.round(r.width*d), Hd=Math.round(r.height*d);if(cv.width===Wd&&cv.height===Hd){cvSized=true;applyInk();return}
  const tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;if(cv.width&&cv.height) tmp.getContext('2d').drawImage(cv,0,0);
- cv.width=Wd;cv.height=Hd;if(tmp.width&&tmp.height) cv.getContext('2d').drawImage(tmp,0,0)}
+ cv.width=Wd;cv.height=Hd;cvSized=true;if(tmp.width&&tmp.height) cv.getContext('2d').drawImage(tmp,0,0);applyInk()}
 function setPen(){$('#board').classList.toggle('pen',pen.on);$('#bd-pen').setAttribute('aria-pressed',pen.on);$('#bd-er').setAttribute('aria-pressed',pen.on&&pen.er);$$('#bd-cols button').forEach(b=>b.setAttribute('aria-pressed',pen.on&&!pen.er&&b.dataset.c===pen.color))}
 $('#bd-pen').onclick=()=>{pen.on=!pen.on;pen.er=false;setPen()};
 $('#bd-er').onclick=()=>{pen.er=!(pen.on&&pen.er);pen.on=true;setPen()};
 $('#bd-cols').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b) return;pen.color=b.dataset.c;pen.on=true;pen.er=false;setPen()});
-$('#bd-clr').onclick=()=>{cv.getContext('2d').clearRect(0,0,cv.width,cv.height)};
+$('#bd-clr').onclick=()=>{inkImg=null;cv.getContext('2d').clearRect(0,0,cv.width,cv.height);saveInk()};
 cv.addEventListener('pointerdown',e=>{if(!pen.on) return;sizeCanvas();const r=cv.getBoundingClientRect(), d=cv.width/r.width;drawing={d,r,x:(e.clientX-r.left)*d,y:(e.clientY-r.top)*d};cv.setPointerCapture(e.pointerId);
  const x=cv.getContext('2d');x.lineCap='round';x.lineJoin='round';x.lineWidth=(pen.er?40:5)*d;x.strokeStyle=pen.color;x.globalCompositeOperation=pen.er?'destination-out':'source-over';
  x.beginPath();x.moveTo(drawing.x,drawing.y);x.lineTo(drawing.x+.1,drawing.y);x.stroke()});
 cv.addEventListener('pointermove',e=>{if(!drawing) return;const {d,r}=drawing, nx=(e.clientX-r.left)*d, ny=(e.clientY-r.top)*d, x=cv.getContext('2d');x.beginPath();x.moveTo(drawing.x,drawing.y);x.lineTo(nx,ny);x.stroke();drawing.x=nx;drawing.y=ny});
-cv.addEventListener('pointerup',()=>drawing=null);cv.addEventListener('pointercancel',()=>drawing=null);
+cv.addEventListener('pointerup',()=>{if(drawing) saveInk();drawing=null});cv.addEventListener('pointercancel',()=>{if(drawing) saveInk();drawing=null});
 function sigDlg(){
  let L=clone(S.signals);
  openDlg(`<form class="dl" id="sg-f"><h2>Signaux de l'ardoise</h2><p class="mut">Un clic sur le grand panneau passe au signal suivant. Couleur, titre, précision et pictogramme se modifient ici.</p><div id="sg-rows"></div>
@@ -1737,9 +1784,9 @@ async function nuRefresh(){
  return NU}
 function nuBadge(){
  const b=$('#bk-nu');if(!b) return;b.hidden=!NU;if(!NU) return;
- const f=nuF(), st=!NU.connecte?(NU.reconnecter?'warn':'off'):(f.etat==='conflit'||f.etat==='erreur')?'warn':f.etat==='ok'?'ok':'sync';
+ const f=nuF(), st=!NU.connecte?(NU.reconnecter?'warn':'off'):(f.etat==='conflit'||f.etat==='erreur')?'warn':f.etat==='ok'?'ok':f.etat==='exemple'?'off':'sync';
  b.setAttribute('class','nu '+st);
- $('#bk').title=!NU.connecte?(NU.reconnecter?'Nuage : reconnexion nécessaire':'Nuage : non connecté'):st==='ok'?'Nuage : à jour':st==='warn'?'Nuage : à vérifier':'Nuage : envoi en cours'}
+ $('#bk').title=!NU.connecte?(NU.reconnecter?'Nuage : reconnexion nécessaire':'Nuage : non connecté'):st==='ok'?'Nuage : à jour':f.etat==='exemple'?'Nuage : classe d\'exemple, rien n\'est envoyé':st==='warn'?'Nuage : à vérifier':'Nuage : envoi en cours'}
 function nuHtml(){
  if(!HOST) return '<p class="mut" style="margin:0">La sauvegarde dans le Nuage marche quand En place ! est ouvert avec le lanceur <b>Applis Pro</b>.</p>';
  if(!NU) return '<p class="mut" style="margin:0">Le lanceur de secours ne gère pas le Nuage : ouvre En place ! avec <b>Applis Pro.exe</b>.</p>';
@@ -1754,6 +1801,7 @@ function nuHtml(){
  if(f.etat==='conflit') st=`<div class="nuc"><b>Ton Nuage a une autre version de tes classes${f.distant>0?`, enregistrée ${esc(quand(f.distant))}`:''}.</b> Elle a sans doute été modifiée sur un autre ordinateur. Laquelle garder ?<div class="row" style="margin-top:8px"><button class="pri" data-nu="recuperer">Prendre celle du Nuage</button><button data-nu="forcer">Garder celle de cet ordinateur</button></div></div>`;
  else if(f.etat==='erreur') st=`<p class="warn" style="margin:0">${esc(f.erreur||'Envoi impossible pour l\'instant.')}</p>`;
  else if(f.etat==='ok') st=`<p class="ok" style="margin:0">✓ À jour dans le Nuage${f.quand?` (envoi ${esc(quand(f.quand))})`:''}</p>`;
+ else if(f.etat==='exemple') st='<p class="mut" style="margin:0">Il n\'y a que la classe d\'exemple : rien n\'est envoyé au Nuage, ce qui s\'y trouve déjà reste intact. L\'envoi reprend dès que tu as tes vraies classes.</p>';
  else if(f.etat) st='<p class="mut" style="margin:0"><span class="spin" aria-hidden="true"></span> Envoi au Nuage…</p>';
  else st='<p class="mut" style="margin:0">Chaque modification part dans le Nuage quelques secondes après.</p>';
  return `<p style="margin:0">Connecté à <b>${esc(NU.utilisateur||'')}</b> <span class="mut">· ${esc(NU.serveur||'')} · dossier « Applis Pro »</span></p>${st}${err}
@@ -1832,7 +1880,7 @@ function start(saved){
  S=saved?norm(saved):sample();
  window.claude?.hot?.snapshot?.(()=>({S}));
  document.documentElement.style.setProperty('--hh',$('#top').offsetHeight+'px');
- renderHeader();route();save();
+ loadUndo();renderHeader();route();save();
  setInterval(tick,200);setInterval(()=>{if(cur==='ardoise') S.board.widgets.forEach(w=>{if(w.type==='clock') updClock(w)})},1000)}
 async function boot(){
  // Le dossier du lanceur fait foi, sauf si ce navigateur a une version plus récente (lanceur fermé pendant l'utilisation).
