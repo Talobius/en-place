@@ -139,6 +139,15 @@ main.full{padding:0;max-width:none}
  position:relative;margin:calc(var(--k)*14px) auto;box-sizing:content-box;border-radius:calc(var(--k)*5px);
  background:linear-gradient(180deg,#fdfcf9,#f6f2ea);
  box-shadow:0 0 0 var(--wt) var(--wall),0 calc(var(--k)*10px) calc(var(--k)*30px) calc(var(--wt)*.6) rgba(30,41,59,.22)}
+/* Repères visuels à partir du coin gauche côté tableau, même en vue prof. */
+#rm-stage.dots .m-edit{
+ background:
+ radial-gradient(circle,#53687e 1.4px,transparent 1.9px) calc(-50px * var(--k)) calc(-50px * var(--k))/calc(100px * var(--k)) calc(100px * var(--k)),
+ radial-gradient(circle,#778a9eb3 1px,transparent 1.35px) calc(-10px * var(--k)) calc(-10px * var(--k))/calc(20px * var(--k)) calc(20px * var(--k)),
+ linear-gradient(180deg,#fdfcf9,#f6f2ea)}
+#rm-stage.dots .m-edit.flip{background-position:calc(100% + 50px * var(--k)) calc(100% + 50px * var(--k)),calc(100% + 10px * var(--k)) calc(100% + 10px * var(--k)),center}
+#rm-grid{display:inline-flex;align-items:center;gap:7px}
+#rm-grid::before{content:"";width:15px;height:15px;background:radial-gradient(circle,currentColor 1.3px,transparent 1.6px) 0 0/5px 5px}
 .room.crop{margin:0 auto;border-radius:16px;box-shadow:0 0 0 1px #e4dccb,0 8px 26px rgba(30,41,59,.10)}
 .wall{position:absolute}
 .wall span{position:absolute;font:600 calc(var(--k)*10.5px)/1 var(--fh);color:var(--mut);white-space:nowrap;pointer-events:none;letter-spacing:.05em;text-transform:uppercase}
@@ -611,6 +620,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
         <label class="fld grow">Nom <input id="rm-name" autocomplete="off"></label>
         <label class="fld">Largeur (cm) <input id="rm-w" type="number" min="300" max="2000" step="10" style="width:100px"></label>
         <label class="fld">Profondeur (cm) <input id="rm-h" type="number" min="300" max="2000" step="10" style="width:100px"></label>
+        <button id="rm-grid" type="button" aria-pressed="false" aria-controls="rm-stage" title="Afficher ou masquer les points tous les 20 cm, avec un repère plus marqué chaque mètre">Grille</button>
         <div class="seg2" id="rm-flip" role="group" aria-label="Sens de la salle"><button data-v="desk" title="Comme tu vois la classe depuis ton bureau : tableau en bas">Vue prof</button><button data-v="st" title="Comme les élèves voient la salle : tableau en haut">Vue élèves</button></div>
       </div>
       <div class="bar"><span class="lbl">Ajouter</span>
@@ -764,8 +774,10 @@ function pushHost(txt,keep){
   .catch(()=>{if(!hostWarned&&!keep){hostWarned=true;toast('En place.exe (ou Applis Pro) est fermé : tes changements restent dans ce navigateur. Relance-le pour les enregistrer dans le dossier d\'En place !.')}})}
 function writeNow(keep){
  saveT=0;S._t=Date.now();const t=JSON.stringify(S);
+ cacheState(t);pushHost(t,keep)}
+function cacheState(t){
  try{localStorage.setItem(KEY,t);if(HOST) localStorage.setItem(KEY+'-src',HOST.donnees);saveUndo()}catch(e){if(!storeWarned&&!HOST){storeWarned=true;toast('Ce navigateur ne garde pas les données : pense à télécharger une sauvegarde.')}}
- pushHost(t,keep)}
+}
 function save(){clearTimeout(saveT);saveT=setTimeout(writeNow,250)}
 addEventListener('pagehide',()=>{if(saveT){clearTimeout(saveT);writeNow(true)}});
 function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
@@ -774,7 +786,7 @@ addEventListener('storage',e=>{
  if(e.key!==KEY||!e.newValue||!S) return;let d;try{d=JSON.parse(e.newValue)}catch(_){return}
  if((d._t||0)<=(S._t||0)) return;clearTimeout(saveT);saveT=0;S=norm(d);pick=null;selItem=null;selOp=null;setTimeout(loadUndo,50);
  if(!inField(document.activeElement)) renderAll();else renderHeader()});
-function snap(){undoStack.push(JSON.stringify({classes:S.classes,rooms:S.rooms,defaultRoom:S.defaultRoom,rules:S.rules,classId:S.classId,signals:S.signals}));if(undoStack.length>60) undoStack.shift();$('#undo').disabled=false}
+function snap(complete=false){undoStack.push(JSON.stringify(complete?S:{classes:S.classes,rooms:S.rooms,defaultRoom:S.defaultRoom,rules:S.rules,classId:S.classId,signals:S.signals}));if(undoStack.length>60) undoStack.shift();$('#undo').disabled=false}
 function undo(){const t=undoStack.pop();if(!t) return;Object.assign(S,JSON.parse(t));S=norm(S);pick=null;save();renderAll();toast('Modification annulée')}
 const cls=()=>S.classes.find(c=>c.id===S.classId)||null;
 /* Règles de placement d'une classe (une classe créée depuis reprend les derniers réglages faits, gardés dans S.rules). */
@@ -1255,7 +1267,7 @@ $('#st-body').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b) return;const tr=b.closest('tr[data-id]'), c=cls(), s=c.students.find(x=>x.id===tr.dataset.id);if(!s) return;
  if(b.classList.contains('tg')){snap();const k=b.dataset.t;s.tags=s.tags.includes(k)?s.tags.filter(x=>x!==k):[...s.tags,k];b.setAttribute('aria-pressed',s.tags.includes(k));save()}
  else if(b.classList.contains('adb')) adDlg(s);
- else if(b.classList.contains('x')){snap();c.students=c.students.filter(x=>x!==s);c.pairs=c.pairs.filter(p=>p.a!==s.id&&p.b!==s.id);
+ else if(b.classList.contains('x')){snap();c.students=c.students.filter(x=>x!==s);c.abs.ids=absIds(c).filter(id=>id!==s.id);c.out=c.out.filter(id=>id!==s.id);c.pairs=c.pairs.filter(p=>p.a!==s.id&&p.b!==s.id);
   c.plans.forEach(p=>{for(const [k,v] of Object.entries(p.assign)) if(v===s.id||v==='aesh:'+s.id) delete p.assign[k]});
   save();renderEleves();toast(`${full(s)} retiré(e) de la classe`,'Annuler',undo)}});
 $('#pairs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b) return;snap();cls().pairs.splice(+b.dataset.i,1);save();renderPairs()});
@@ -1347,7 +1359,7 @@ function addStudents(c,name,rows,roomId){
  if(!c){const p={id:uid(),name:'Plan principal',roomId,assign:{},locked:[]};
   c=norm({classes:[{name:name||'Classe',col:nextCol(),students:L,plans:[p],planId:p.id}],rooms:S.rooms,defaultRoom:S.defaultRoom}).classes[0];
   S.classes.push(c);if(L.length) autoPlace(c,c.plans[0]);return {c,n:L.length,isNew:true}}
- if(c.sample){c.students=L;c.pairs=[];c.plans.forEach(p=>{p.assign={};p.locked=[]});c.groups=null;c.order=null;c.out=[];c.sample=false;if(name) c.name=name;autoPlace(c,plan(c));return {c,n:L.length}}
+ if(c.sample){c.students=L;c.pairs=[];c.plans.forEach(p=>{p.assign={};p.locked=[]});c.groups=null;c.order=null;c.out=[];c.abs={d:'',ids:[]};c.sample=false;if(name) c.name=name;autoPlace(c,plan(c));return {c,n:L.length}}
  const have=new Map(c.students.map(s=>[key(s),s])), nw=[];let upd=0;
  L.forEach(s=>{const o=have.get(key(s));if(!o){nw.push(s);return}const add=s.adapt.filter(x=>!(o.adapt||[]).includes(x));if(add.length){o.adapt=AD_CODES.filter(x=>(o.adapt||[]).includes(x)||add.includes(x));upd++}});
  c.students.push(...nw);const p=plan(c);if(!Object.keys(p.assign).length) autoPlace(c,p);else fillFree(c,p);
@@ -1475,12 +1487,18 @@ function importDlg(mode){
    S.classes.push(nc);S.classId=nc.id;if(L.length) autoPlace(nc,nc.plans[0]);closeDlg();save();location.hash=L.length?'#plan':'#eleves';renderAll();toast(L.length?`${nc.name} créée et placée dans ${room(p.roomId).name}.`:`${nc.name} créée.`);return}
   if(!L.length){toast('Aucun élève reconnu');return}
   const c=cls(), rep=f.rep?.checked;
-  if(rep){c.students=L;c.pairs=[];c.plans.forEach(p=>{p.assign={};p.locked=[]});c.groups=null;c.order=null;c.out=[]}else c.students.push(...L);
+  if(rep){c.students=L;c.pairs=[];c.plans.forEach(p=>{p.assign={};p.locked=[]});c.groups=null;c.order=null;c.out=[];c.abs={d:'',ids:[]}}else c.students.push(...L);
   c.sample=false;const p=plan(c), was=Object.keys(p.assign).length;if(!was) autoPlace(c,p);else fillFree(c,p);
   closeDlg();save();renderAll();toast(rep||!was?`${L.length} élèves importés.`:`${L.length} élèves ajoutés aux places libres (les autres n'ont pas bougé).`,'Annuler',undo)}}
 
 /* ---------- vue Hasard ---------- */
-const absIds=c=>c.abs&&c.abs.d===today()?c.abs.ids:[];
+const absIds=c=>c.abs?.d===today()&&Array.isArray(c.abs.ids)?c.students.filter(s=>c.abs.ids.includes(s.id)).map(s=>s.id):[];
+// Masquer les absents sans refaire les groupes ni changer l'ordre choisi.
+function presentOnly(c){
+ const ids=new Set(presents(c).map(s=>s.id));
+ return list=>list.filter(id=>ids.has(id))}
+const activeGroups=c=>c.groups.map(presentOnly(c));
+const activeOrder=c=>presentOnly(c)(c.order.ids);
 const presents=c=>{const a=absIds(c);return c.students.filter(s=>!a.includes(s.id))};
 let whRot=0, whSpin=false;
 function renderHasard(){
@@ -1532,7 +1550,7 @@ $('#wh-go').onclick=()=>{
  requestAnimationFrame(step)};
 $('#wh-norep').onchange=e=>{cls().norep=e.target.checked;save();drawWheel();updLeft()};
 $('#wh-reset').onclick=()=>{cls().out=[];save();drawWheel();updLeft();$('#wh-res').textContent='Prêt ?'};
-$('#pr-list').addEventListener('change',e=>{const c=cls(), id=e.target.dataset.id;if(!id) return;let a=absIds(c).slice();a=e.target.checked?a.filter(x=>x!==id):[...a,id];c.abs={d:today(),ids:a};save();$('#pr-nb').textContent=`${c.students.length-a.length} / ${c.students.length}`;drawWheel();updLeft();grSum()});
+$('#pr-list').addEventListener('change',e=>{const c=cls(), id=e.target.dataset.id;if(!id) return;let a=absIds(c).slice();a=e.target.checked?a.filter(x=>x!==id):[...a,id];c.abs={d:today(),ids:a};save();$('#pr-nb').textContent=`${c.students.length-a.length} / ${c.students.length}`;drawWheel();updLeft();grSum();renderGroups();renderOrder()});
 $('#pr-all').onclick=()=>{cls().abs={d:today(),ids:[]};save();renderHasard()};
 $$('.seg [data-hz]').forEach(b=>b.onclick=()=>{hzTab=b.dataset.hz;renderHasard()});
 function makeGroups(c,ids,k,o){
@@ -1555,19 +1573,19 @@ function formGroups(c=cls()){
  c.groups=makeGroups(c,ids,k,o);save()}
 const GCOL=["#f97316","#2563eb","#16a34a","#9333ea","#db2777","#0891b2","#ca8a04","#dc2626","#4f46e5","#0d9488"];
 const groupsHtml=(c,g,big)=>{const nm=namer(c);return `<div class="grps${big?' big':''}">${g.map((m,i)=>`<div class="grp-c" style="--gc:${GCOL[i%GCOL.length]}"><h3>Groupe ${i+1}</h3><ul>${m.map(id=>`<li>${esc(nm.get(id)||'?')}</li>`).join('')}</ul></div>`).join('')}</div>`};
-function renderGroups(){const c=cls();$('#gr-out').innerHTML=c.groups?groupsHtml(c,c.groups):'<p class="mut">Choisis le nombre de groupes puis « Former les groupes ». Seuls les présents sont répartis.</p>'}
+function renderGroups(){const c=cls();$('#gr-out').innerHTML=c.groups?groupsHtml(c,activeGroups(c)):'<p class="mut">Choisis le nombre de groupes puis « Former les groupes ». Seuls les présents sont répartis.</p>'}
 $('#gr-f').onsubmit=e=>{e.preventDefault();const c=cls();c.gopt={mode:grMode,v:clamp(+$('#gr-v').value||1,1,30),sep:$('#gr-sep').checked,mix:$('#gr-mix').checked,mot:$('#gr-mot').checked,bav:$('#gr-bav').checked};formGroups(c);renderGroups()};
-const groupsText=c=>{const nm=namer(c);return c.groups.map((m,i)=>`Groupe ${i+1} : ${m.map(id=>nm.get(id)).join(', ')}`).join('\n')};
+const groupsText=c=>{const nm=namer(c);return activeGroups(c).map((m,i)=>`Groupe ${i+1} : ${m.map(id=>nm.get(id)).join(', ')}`).join('\n')};
 $('#gr-copy').onclick=()=>{const c=cls();if(c.groups) copy(groupsText(c))};
-$('#gr-proj').onclick=()=>{const c=cls();if(!c.groups) return;showOv(`${c.name} · groupes`,box=>{box.innerHTML=groupsHtml(c,c.groups,true)})};
+$('#gr-proj').onclick=()=>{const c=cls();if(!c.groups) return;showOv(`${c.name} · groupes`,box=>{box.innerHTML=groupsHtml(c,activeGroups(c),true)})};
 $('#gr-board').onclick=()=>{const c=cls();if(!c) return;if(!c.groups) formGroups(c);if(!S.board.widgets.some(w=>w.type==='groups')) addWidget('groups',true);location.hash='#ardoise'};
 function showOv(title,fill){const ov=$('#ov');$('#ov-t').textContent=title;$('#ov-tools').innerHTML='<button id="ov-fs">Plein écran</button><button id="ov-x" class="pri">Fermer</button>';ov.hidden=false;const box=$('#ov-c');ov._draw=()=>fill(box);fill(box);$('#ov-fs').onclick=()=>fullscreen(ov);$('#ov-x').onclick=closeOv}
 function renderOrder(){const c=cls(), nm=namer(c), o=c.order;
- $('#or-out').innerHTML=o?o.ids.filter(id=>nm.has(id)).map(id=>`<li class="${o.done.includes(id)?'done':''}"><button data-id="${id}">${esc(nm.get(id))}</button></li>`).join(''):'<li class="mut">Clique sur « Nouvel ordre ».</li>'}
+ $('#or-out').innerHTML=o?activeOrder(c).map(id=>`<li class="${o.done.includes(id)?'done':''}"><button data-id="${id}">${esc(nm.get(id))}</button></li>`).join(''):'<li class="mut">Clique sur « Nouvel ordre ».</li>'}
 $('#or-go').onclick=()=>{const c=cls();c.order={ids:shuffle(presents(c).map(s=>s.id)),done:[]};save();renderOrder()};
 $('#or-out').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b) return;const o=cls().order, id=b.dataset.id;o.done=o.done.includes(id)?o.done.filter(x=>x!==id):[...o.done,id];save();renderOrder()});
-$('#or-copy').onclick=()=>{const c=cls(), nm=namer(c);if(c.order) copy(c.order.ids.map((id,i)=>`${i+1}. ${nm.get(id)}`).join('\n'))};
-$('#or-proj').onclick=()=>{const c=cls();if(!c.order) return;showOv(`${c.name} · ordre de passage`,box=>{const nm=namer(c);box.innerHTML=`<ol class="ord" style="max-width:900px;margin:auto;font-size:clamp(20px,2.6vw,34px)">${c.order.ids.map(id=>`<li class="${c.order.done.includes(id)?'done':''}"><button style="font-size:inherit;min-height:1.8em">${esc(nm.get(id))}</button></li>`).join('')}</ol>`})};
+$('#or-copy').onclick=()=>{const c=cls(), nm=namer(c);if(c.order) copy(activeOrder(c).map((id,i)=>`${i+1}. ${nm.get(id)}`).join('\n'))};
+$('#or-proj').onclick=()=>{const c=cls();if(!c.order) return;showOv(`${c.name} · ordre de passage`,box=>{const nm=namer(c);box.innerHTML=`<ol class="ord" style="max-width:900px;margin:auto;font-size:clamp(20px,2.6vw,34px)">${activeOrder(c).map(id=>`<li class="${c.order.done.includes(id)?'done':''}"><button style="font-size:inherit;min-height:1.8em">${esc(nm.get(id))}</button></li>`).join('')}</ol>`})};
 
 /* ---------- vue Projection (id interne : ardoise) ---------- */
 let AC=null, zTop=10;
@@ -1605,7 +1623,7 @@ function wBody(w){
  case 'clock':return w.an?`<div class="ana"><svg viewBox="0 0 200 200" aria-label="Horloge"><circle cx="100" cy="100" r="94" style="fill:var(--card);stroke:var(--ink)" stroke-width="5"/>${Array.from({length:60},(_,i)=>`<line x1="100" y1="${i%5?12:10}" x2="100" y2="${i%5?18:28}" transform="rotate(${i*6} 100 100)" style="stroke:var(--ink)" stroke-width="${i%5?1.5:4}"/>`).join('')}<line class="hh" x1="100" y1="100" x2="100" y2="52" style="stroke:var(--ink)" stroke-width="8" stroke-linecap="round"/><line class="mh" x1="100" y1="100" x2="100" y2="26" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round"/><line class="sh" x1="100" y1="114" x2="100" y2="22" stroke="#cf3f35" stroke-width="2"/><circle cx="100" cy="100" r="5" fill="#cf3f35"/></svg></div>`:'<div class="ck2"><b class="ck-t"></b><span class="ck-d"></span></div>';
  case 'pick':{const nm=c?namer(c):new Map(), L=c?presents(c):[], left=w.norep?L.filter(s=>!w.out.includes(s.id)).length:L.length;
   return `<div class="pk"><div class="pk-n">${w.last&&nm.has(w.last)?esc(nm.get(w.last)):'Prêt ?'}</div><div class="pk-c"><button data-a="draw" class="pri">Tirer un nom</button><label class="ck"><input type="checkbox" data-a="norep"${w.norep?' checked':''}> Sans remise (${left} restant${left>1?'s':''})</label><button data-a="pkreset">Remettre</button></div></div>`}
- case 'groups':return `<div class="gw">${c?.groups?groupsHtml(c,c.groups):'<p class="mut">Aucun groupe : clique sur « Nouveaux groupes ».</p>'}</div>`;
+ case 'groups':return `<div class="gw">${c?.groups?groupsHtml(c,activeGroups(c)):'<p class="mut">Aucun groupe : clique sur « Nouveaux groupes ».</p>'}</div>`;
  case 'steps':return `<div class="stp"><ol>${(w.items||[]).map((it,i)=>`<li class="${it.d?'done':''}"><button class="t" data-a="tog" data-i="${i}">${esc(it.t)}</button><button class="x" data-a="sdel" data-i="${i}" aria-label="Supprimer l'étape">×</button></li>`).join('')}</ol><form data-f="add"><input placeholder="Ajouter une étape" aria-label="Nouvelle étape"><button>Ajouter</button></form></div>`}
  return ''}
 const wHtml=w=>`<div class="w w-${w.type}" data-id="${w.id}" style="left:${w.x*100}%;top:${w.y*100}%;width:${w.w*100}%;height:${w.h*100}%;z-index:${w.z||2}">${wHead(w)}<div class="w-b">${wBody(w)}</div><div class="w-rs" aria-hidden="true"></div></div>`;
@@ -1647,7 +1665,10 @@ function updClock(w){
   el.querySelector('.hh')?.setAttribute('transform',`rotate(${h*30+m*.5} 100 100)`);el.querySelector('.mh')?.setAttribute('transform',`rotate(${m*6+s*.1} 100 100)`);el.querySelector('.sh')?.setAttribute('transform',`rotate(${s*6} 100 100)`)}
  else{const t=el.querySelector('.ck-t');if(t) t.innerHTML=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}<small>${String(d.getSeconds()).padStart(2,'0')}</small>`;
   const e=el.querySelector('.ck-d');if(e) e.textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}}
-function parseDur(v){v=v.trim().replace(',','.');if(!v) return 0;if(v.includes(':')){const [m,s]=v.split(':');return (+m||0)*60+(+s||0)}const n=parseFloat(v);return isNaN(n)?0:Math.round(n*60)}
+function parseDur(v){v=v.trim().replace(',','.');if(!v) return 0;if(v.includes(':')){
+ const parts=v.split(':');
+ if(parts.length>3||parts.some(x=>!/^\d+$/.test(x.trim()))) return 0;
+ return parts.reduce((total,x)=>total*60+Number(x),0)}const n=parseFloat(v);return isNaN(n)?0:Math.round(n*60)}
 function act(w,a,b,el){
  const now=Date.now();
  switch(a){
@@ -1665,7 +1686,7 @@ function act(w,a,b,el){
  case 'pre':unlock();w.up=false;w.dur=w.left=(+b.dataset.m)*60;w.end=now+w.dur*1000;w.run=true;w.rang=false;break;
  case 'mode':w.up=!w.up;w.run=false;w.rang=false;w.acc=0;w.left=w.dur;save();rerenderW(w);return;
  case 'snd':w.sound=!w.sound;if(w.sound){unlock();chime(1)}save();rerenderW(w);return;
- case 'edit':{if(w.run||w.up) return;const inp=document.createElement('input');inp.className='tm-in';inp.value=fmt(w.left||w.dur);inp.setAttribute('aria-label','Durée en minutes, ou minutes:secondes');(b.closest('.tm-set')||b).replaceWith(inp);inp.focus();inp.select();let ok=false;
+ case 'edit':{if(w.run||w.up) return;const inp=document.createElement('input');inp.className='tm-in';inp.value=fmt(w.left||w.dur);inp.setAttribute('aria-label','Durée en minutes, minutes:secondes ou heures:minutes:secondes');(b.closest('.tm-set')||b).replaceWith(inp);inp.focus();inp.select();let ok=false;
   const fin=keep=>{if(ok) return;ok=true;if(keep){const s=parseDur(inp.value);if(s>0){w.dur=w.left=s;w.rang=false;save()}}rerenderW(w)};
   inp.onkeydown=e=>{if(e.key==='Enter') fin(true);if(e.key==='Escape') fin(false)};inp.onblur=()=>fin(true);return}
  case 'next':w.i=((w.i||0)+1)%S.signals.length;save();rerenderW(w);return;
@@ -1674,17 +1695,22 @@ function act(w,a,b,el){
  case 'fsm':case 'fsp':w.fs=clamp((w.fs||1)+(a==='fsp'?.15:-.15),.4,2.5);el.querySelector('.tx')?.style.setProperty('--fs',w.fs);save();return;
  case 'an':w.an=!w.an;save();rerenderW(w);return;
  case 'draw':pickDraw(w,el);return;
- case 'pkreset':w.out=[];w.last=null;save();rerenderW(w);return;
+ case 'pkreset':clearInterval(draws.get(w));draws.delete(w);w.out=[];w.last=null;save();rerenderW(w);return;
  case 'regen':if(!cls()) return;formGroups();S.board.widgets.filter(x=>x.type==='groups').forEach(rerenderW);return;
  case 'tog':w.items[+b.dataset.i].d=!w.items[+b.dataset.i].d;save();rerenderW(w);return;
  case 'sdel':w.items.splice(+b.dataset.i,1);save();rerenderW(w);return;
  case 'sclr':w.items.forEach(i=>i.d=false);save();rerenderW(w);return}
  save();updTimer(w,el,Date.now());tick()}
+const draws=new WeakMap();
 function pickDraw(w,el){
+ if(draws.has(w)) return;
  const c=cls();if(!c) return;unlock();let L=presents(c);if(w.norep) L=L.filter(s=>!w.out.includes(s.id));
  const box=el.querySelector('.pk-n');if(!L.length){box.textContent=!c.students.length?'Aucun élève':!presents(c).length?'Personne de présent':'Tout le monde est passé';return}
  const nm=namer(c), win=L[Math.random()*L.length|0];let n=0;
- const iv=setInterval(()=>{box.textContent=nm.get(L[Math.random()*L.length|0].id);if(++n>(reduced()?1:14)){clearInterval(iv);w.last=win.id;if(w.norep) w.out.push(win.id);save();rerenderW(w);chime(1)}},70)}
+ const iv=setInterval(()=>{box.textContent=nm.get(L[Math.random()*L.length|0].id);if(++n>(reduced()?1:14)){clearInterval(iv);draws.delete(w);
+  if(wById(w.id)!==w||cls()!==c||!presents(c).includes(win)) return;
+  w.last=win.id;if(w.norep) w.out.push(win.id);save();rerenderW(w);chime(1)}},70);
+ draws.set(w,iv)}
 const wg=$('#wgs');let wd=null;
 wg.addEventListener('pointerdown',e=>{
  const el=e.target.closest('.w');if(!el) return;const w=wById(el.dataset.id);if(!w) return;
@@ -1850,6 +1876,9 @@ addEventListener('pointerup',()=>{
  save();renderSalles()});
 $('#rm-def').onclick=()=>{const r=curRoom();snap();S.defaultRoom=r.id;save();renderSalles();if(plansElsewhere(r).length) useRoomDlg(r,true);else toast('Les nouvelles classes seront placées dans cette salle.')};
 $('#rm-use').onclick=()=>useRoomDlg(curRoom());
+$('#rm-grid').onclick=e=>{
+ const visible=$('#rm-stage').classList.toggle('dots');
+ e.currentTarget.setAttribute('aria-pressed',String(visible))};
 $('#rm-flip').onclick=e=>{const b=e.target.closest('[data-v]');if(!b) return;S.ui.flip=b.dataset.v==='desk';save();renderSalles()};
 const roomUsers=r=>S.classes.flatMap(c=>c.plans.filter(p=>p.roomId===r.id).map(p=>c.plans.length>1?c.name+' ('+p.name+')':c.name));
 const plansElsewhere=r=>S.classes.flatMap(c=>c.plans.filter(p=>p.roomId!==r.id).map(p=>({c,p})));
@@ -1912,7 +1941,7 @@ function restore(text){
   ${same?'<p class="ok" style="margin:0">Ce sont exactement les mêmes données que celles d\'ici.</p>':older?'<p class="warn" style="margin:0">⚠️ <b>Le fichier est plus ancien</b> que ce qui est ici : tu perdrais les modifications faites depuis.</p>':ft&&ht&&ft>ht?'<p class="ok" style="margin:0">Le fichier est plus récent : c\'est sans doute celui que tu veux.</p>':''}
   <p class="mut" style="margin:0;font-size:14px">Les classes, plans et salles d'ici seront remplacés par ceux du fichier. Tu pourras revenir en arrière tout de suite avec « Annuler ».</p>
   <div class="row end"><button data-close>Ne rien changer</button><button class="${older?'danger':'pri'}" id="imp-ok">Remplacer par le fichier</button></div></div>`);
- $('#imp-ok').onclick=()=>{closeDlg();snap();S=norm(d);selRoom=null;selItem=null;pick=null;save();renderAll();toast('Données importées','Annuler',undo)}}
+ $('#imp-ok').onclick=()=>{closeDlg();snap(true);S=norm(d);selRoom=null;selItem=null;pick=null;save();renderAll();toast('Données importées','Annuler',undo)}}
 /* ---------- Nuage (apps.education.fr), par l'intermédiaire du lanceur ---------- */
 let NU=null, nuPoll=0, nuSeen='';
 const nuApi=(p,m)=>fetch('/api/nuage'+p,{method:m||'GET',cache:'no-store',headers:{'X-Applis-Pro':'1'}}).then(r=>{if(!r.ok) throw r.status;return r.json()});
@@ -1974,7 +2003,7 @@ async function nuRecover(){
  if(!d||!Array.isArray(d.classes)||!Array.isArray(d.rooms)){toast('Le fichier du Nuage n\'est pas une sauvegarde d\'En place');return}
  if(!await ask(`Remplacer les données de cet ordinateur par celles du Nuage (${d.classes.length} classe${d.classes.length>1?'s':''}${d._t?', enregistrées '+quand(d._t):''}) ?`,'Prendre celle du Nuage')) return;
  try{await nuApi('/adopter/en-place?t='+(+d._t||0),'POST')}catch(e){}
- snap();S=norm(d);selRoom=null;selItem=null;pick=null;save();renderAll();toast('Données du Nuage récupérées','Annuler',undo);setTimeout(nuRefresh,12000)}
+ snap(true);S=norm(d);selRoom=null;selItem=null;pick=null;save();renderAll();toast('Données du Nuage récupérées','Annuler',undo);setTimeout(nuRefresh,12000)}
 async function nuBoot(){
  if(!HOST||!await nuRefresh()||!NU.connecte) return;
  try{const v=await nuApi('/verifier/en-place');if(v.distant>0&&v.distant>v.base) toast(`Tes classes ont été modifiées sur un autre ordinateur (${quand(v.distant)}).`,'Récupérer',nuRecover)}catch(e){}}
@@ -1998,7 +2027,7 @@ $('#bk').onclick=()=>{
  $('#bk-cp').onclick=()=>copy(JSON.stringify(S));
  $('#bk-f').onchange=e=>{const f=e.target.files[0];if(!f) return;f.text().then(t=>{closeDlg();restore(t)})};
  $('#bk-p').onclick=()=>{const t=$('#bk-t').value;closeDlg();restore(t)};
- $('#bk-z').onclick=async()=>{closeDlg();if(!await ask('Effacer toutes tes classes, salles et plans, puis recharger la classe d\'exemple ?','Tout effacer')) return;snap();sample();save();renderAll();toast('Données effacées','Annuler',undo)}};
+ $('#bk-z').onclick=async()=>{closeDlg();if(!await ask('Effacer toutes tes classes, salles et plans, puis recharger la classe d\'exemple ?','Tout effacer')) return;snap(true);sample();save();renderAll();toast('Données effacées','Annuler',undo)}};
 
 /* ---------- global ---------- */
 $('#undo').onclick=undo;
@@ -2029,12 +2058,16 @@ function start(saved){
  S=saved?norm(saved):sample();
  window.claude?.hot?.snapshot?.(()=>({S}));
  document.documentElement.style.setProperty('--hh',$('#top').offsetHeight+'px');
- loadUndo();renderHeader();route();save();
+ loadUndo();renderHeader();route();
+ // Une lecture ne change pas la date utilisée pour comparer les sauvegardes.
+ if(!saved) save();else if(HOST) cacheState(JSON.stringify(S));
  setInterval(tick,200);setInterval(()=>{if(cur==='ardoise') S.board.widgets.forEach(w=>{if(w.type==='clock') updClock(w)})},1000)}
 async function boot(){
  // Le dossier du lanceur fait foi, sauf si ce navigateur a une version plus récente (lanceur fermé pendant l'utilisation).
  const srv=await hostInit(), loc=load();let mine=false;try{mine=localStorage.getItem(KEY+'-src')===HOST?.donnees}catch(e){}
- start(srv&&(!loc||!mine||(srv._t||0)>=(loc._t||0))?srv:loc);
+ const saved=srv&&(!loc||!mine||(srv._t||0)>=(loc._t||0))?srv:loc;
+ start(saved);
+ if(HOST&&mine&&loc&&saved===loc) pushHost(JSON.stringify(S));
  nuBoot()}
 window.claude?.hot?.ready?window.claude.hot.ready(d=>start(load()||d?.S||null)):boot();
 }
