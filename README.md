@@ -10,7 +10,9 @@
 2. Sous Windows, ouvrez **En place.exe** avec Chrome ou Edge installé. Le lanceur reste accessible près de l’horloge pendant l’utilisation.
 3. Essayez la classe fictive de 5ᵉ B. Vous pouvez explorer l’application sans saisir de données personnelles.
 
-Vous pouvez aussi ouvrir **index.html** directement dans un navigateur récent. Dans ce mode, les données restent dans le profil du navigateur. Les sauvegardes automatiques sur disque et la connexion à Mon Nuage nécessitent le lanceur Windows.
+La version Windows contient uniquement **En place.exe** et **Lisez-moi.txt**. Les polices, les icônes et l’interface sont intégrées. Aucun autre lanceur n’est requis.
+
+Depuis les sources du dépôt, vous pouvez aussi ouvrir **index.html** directement dans un navigateur récent. Dans ce mode, les données restent dans le profil du navigateur. Les sauvegardes automatiques sur disque et la connexion à Mon Nuage nécessitent le lanceur Windows.
 
 ## Prise en main
 
@@ -27,7 +29,7 @@ Pour montrer le plan aux élèves, utilisez **Projeter**. Les repères réservé
 ## Raccourcis utiles
 
 - **Plan** — Saisissez quelques lettres du nom ou du prénom pour repérer un élève. Survolez une règle non respectée pour retrouver les places concernées.
-- **Salles** — Tracez un rectangle depuis le sol ou maintenez **Ctrl** en cliquant sur les meubles. Alignez la sélection en ligne ou en colonne. À partir de trois meubles, vous pouvez répartir les espaces. **Ctrl + D** duplique la sélection. **Verrouiller** empêche les déplacements involontaires.
+- **Salles** — Sélectionnez une table et tournez la molette dessus pour la faire pivoter de 45° par cran. Tracez un rectangle depuis le sol ou maintenez **Ctrl** en cliquant sur les meubles. Alignez la sélection en ligne ou en colonne. À partir de trois meubles, vous pouvez répartir les espaces. **Ctrl + D** duplique la sélection. **Verrouiller** empêche les déplacements involontaires.
 - **Projection** — Double-cliquez sur le titre d’un module pour l’agrandir. **Échap** rétablit sa taille. **Masquer** dissimule les outils et, avec une souris, les commandes réapparaissent au survol.
 - **Annuler et rétablir** — Utilisez **Ctrl + Z** puis **Ctrl + Y** pour revenir sur une modification du plan ou de la salle et la rétablir.
 
@@ -43,6 +45,8 @@ Le point du bouton **Sauvegarde** indique l’état local. Il est orange pendant
 
 ## Contenu du dépôt
 
-L’interface, les styles et le code JavaScript se trouvent dans [index.html](index.html). Aucun outil de compilation n’est nécessaire pour modifier l’interface. Le dépôt fournit le lanceur Windows sous forme d’exécutable. Conservez le fichier `applis-pro.json`, les icônes et le dossier `polices/` à côté de l’application.
+L’interface, les styles et le code JavaScript se trouvent dans [index.html](index.html). Aucun outil de compilation n’est nécessaire pour modifier l’interface. Le [code du lanceur](lanceur/EnPlace.cs) est fourni dans ce dépôt.
+
+Sous Windows, exécutez [lanceur\\construire.cmd](lanceur/construire.cmd) depuis une copie complète des sources. Le script utilise le compilateur C# du .NET Framework 4.x et Windows PowerShell. Il produit `dist/En place/En place.exe` et `dist/En-place-Windows.zip`. Le ZIP ne contient que le programme et le guide. Relancez la compilation après chaque modification de l’interface.
 
 La police Lexend est fournie sous [licence SIL Open Font License](polices/OFL.txt).

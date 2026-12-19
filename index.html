@@ -667,10 +667,10 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
         <button id="fix-item" hidden>Verrouiller</button>
         <button data-layout="row" hidden>En ligne</button><button data-layout="column" hidden>En colonne</button>
         <button data-layout="x" hidden title="Répartir horizontalement">Espacer ↔</button><button data-layout="y" hidden title="Répartir verticalement">Espacer ↕</button>
-        <button id="it-rot45" disabled title="Tourner d'un huitième de tour (Maj + R)">↻ 45°</button><button id="it-rot" disabled title="Tourner d'un quart de tour (R)">↻ 90°</button><button id="it-minus" disabled>− 1 place</button><button id="it-plus" disabled>+ 1 place</button><button id="it-dup" disabled>Dupliquer</button><button id="it-del" disabled class="warn">Enlever</button>
+        <button id="it-rot45" disabled title="Tourner de 45° (molette sur la table sélectionnée ou Maj + R)">↻ 45°</button><button id="it-rot" disabled title="Tourner d'un quart de tour (R)">↻ 90°</button><button id="it-minus" disabled>− 1 place</button><button id="it-plus" disabled>+ 1 place</button><button id="it-dup" disabled>Dupliquer</button><button id="it-del" disabled class="warn">Enlever</button>
       </div>
       <div class="stage ed" id="rm-stage"></div>
-      <p class="hint"><b id="rm-sens"></b> Glisse les tables : une ligne rose apparaît quand une table s'aligne sur une autre (bord ou milieu) ou sur le milieu de la salle, et elle s'y cale (maintiens Alt pour la placer librement). Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Table choisie : flèches pour la déplacer, R pour la tourner d'un quart de tour, Maj + R d'un huitième (45°), Suppr pour l'enlever.</p>
+      <p class="hint"><b id="rm-sens"></b> Glisse les tables : une ligne rose apparaît quand une table s'aligne sur une autre (bord ou milieu) ou sur le milieu de la salle, et elle s'y cale (maintiens Alt pour la placer librement). Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Sélectionne une table puis tourne la molette dessus pour la faire pivoter de 45° dans un sens ou dans l’autre. Les flèches la déplacent, R la tourne de 90° et Suppr l’enlève.</p>
     </div>
   </div>
 </section>
@@ -694,7 +694,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const inField=el=>el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const KEY='en-place-v1';
+let KEY='en-place-v1';
 
 /* ---------- constantes ---------- */
 const W=[0,10,100,1000], LVL=['Désactivée','Préférence','Forte','Stricte'];
@@ -795,17 +795,22 @@ function mini(r){
 
 /* ---------- état ---------- */
 let S=null, cur='plan', pick=null, selRoom=null, selItem=null, selOp=null, hzTab='roue';
-const undoStack=[], UKEY='en-place-v1-annuler';
+const undoStack=[];let UKEY='en-place-v1-annuler';
 /* Historique d'Annuler gardé dans ce navigateur : il ne sert que si les données n'ont pas changé ailleurs depuis (même horodatage). */
 function saveUndo(){try{let L=undoStack.slice(), t;while((t=JSON.stringify({t:S._t,L})).length>1500000&&L.length) L=L.slice(1);localStorage.setItem(UKEY,t)}catch(e){}}
 function loadUndo(){redoStack.length=0;$('#redo').disabled=true;try{const h=JSON.parse(localStorage.getItem(UKEY)||'null');undoStack.length=0;if(h&&h.t===S._t&&Array.isArray(h.L)) undoStack.push(...h.L)}catch(e){}$('#undo')&&($('#undo').disabled=!undoStack.length)}
 let saveT=0, storeWarned=false;
-/* Lanceur Applis Pro : quand l'appli est servie par lui, les données vont aussi dans son dossier « donnees » (elles suivent la clé USB). */
+/* Lanceur local : quand l'appli est servie par lui, les données vont aussi dans son dossier « donnees » (elles suivent la clé USB). */
 let HOST=null, hostWarned=false;
 async function hostInit(){
  if(!/^https?:$/.test(location.protocol)||!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return null;
  try{const i=await (await fetch('/api/info?app=en-place',{cache:'no-store'})).json();if(i?.app!=='applis-pro') return null;HOST=i;
-  const r=await fetch('/api/data/en-place',{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
+  const r=await fetch('/api/data/en-place',{cache:'no-store'});if(r.status===404)return null;
+  if(!r.ok)throw Error('lecture');
+  const data=await r.json();
+  if(!Array.isArray(data?.classes)||!Array.isArray(data?.rooms))throw Error('format');
+  return data
+ }catch(e){if(HOST)throw e;return null}}
 let diskRevision=0;
 function diskStatus(state,label){
  const d=$('#disk');d.hidden=false;d.dataset.state=state;d.title=label;d.setAttribute('aria-label',label)}
@@ -814,7 +819,7 @@ function pushHost(txt,keep){
  const revision=++diskRevision;diskStatus('wait','Enregistrement en cours');
  fetch('/api/data/en-place',{method:'PUT',headers:{'Content-Type':'application/json','X-Applis-Pro':'1'},body:txt,keepalive:!!keep&&txt.length<60000})
   .then(r=>{if(revision!==diskRevision)return;if(!r.ok) throw 0;diskStatus('ok','Enregistré sur disque');if(NU?.connecte){$('#bk-nu').setAttribute('class','nu sync');$('#bk').title='Nuage : synchronisation en attente';clearTimeout(pushHost.n);pushHost.n=setTimeout(nuRefresh,10500)}if(hostWarned){hostWarned=false;toast('Enregistrement dans le dossier d\'En place ! rétabli.')}})
-  .catch(()=>{if(revision!==diskRevision)return;diskStatus('error','Échec de l’enregistrement sur disque');if(!hostWarned&&!keep){hostWarned=true;toast('En place.exe (ou Applis Pro) est fermé : tes changements restent dans ce navigateur. Relance-le pour les enregistrer dans le dossier d\'En place !.')}})}
+  .catch(()=>{if(revision!==diskRevision)return;diskStatus('error','Échec de l’enregistrement sur disque');if(!hostWarned&&!keep){hostWarned=true;toast('Le lanceur est fermé : tes changements restent dans ce navigateur. Relance-le pour les enregistrer dans le dossier de l’application.')}})}
 function writeNow(keep){
  saveT=0;S._t=Date.now();const t=JSON.stringify(S);
  cacheState(t);pushHost(t,keep)}
@@ -1814,12 +1819,12 @@ $('#bd-full').onclick=()=>fullscreen($('#board'));
 $('#bd-hide').onclick=()=>{S.board.dock=false;save();renderBoard()};
 $('#bd-show').onclick=()=>{S.board.dock=true;save();renderBoard()};
 /* dessin */
-const cv=$('#draw'), pen={on:false,er:false,color:'#ffffff'}, DKEY='en-place-v1-dessin';let drawing=null, inkImg=null, inkT=0;
+const cv=$('#draw'), pen={on:false,er:false,color:'#ffffff'};let DKEY='en-place-v1-dessin';let drawing=null, inkImg=null, inkT=0;
 /* Dessin enregistré dans ce navigateur (image), puis redessiné à la taille de l'ardoise à la prochaine ouverture. */
 function saveInk(){clearTimeout(inkT);inkT=setTimeout(()=>{try{const x=cv.getContext('2d'), d=x.getImageData(0,0,cv.width,cv.height).data;let any=false;for(let i=3;i<d.length;i+=4) if(d[i]){any=true;break}
  if(any) localStorage.setItem(DKEY,cv.toDataURL('image/png'));else localStorage.removeItem(DKEY)}catch(e){}},400)}
 function applyInk(){if(!cvSized||!inkImg||!inkImg.complete||!inkImg.naturalWidth) return;const k=cv.width/inkImg.naturalWidth;cv.getContext('2d').drawImage(inkImg,0,0,inkImg.naturalWidth*k,inkImg.naturalHeight*k);inkImg=null}
-let cvSized=false;try{const u=localStorage.getItem(DKEY);if(u){inkImg=new Image();inkImg.onload=applyInk;inkImg.src=u}}catch(e){}
+let cvSized=false;function loadInk(){try{const u=localStorage.getItem(DKEY);if(u){inkImg=new Image();inkImg.onload=applyInk;inkImg.src=u}}catch(e){}}
 addEventListener('pagehide',()=>{if(inkT){clearTimeout(inkT);inkT=0;try{localStorage.setItem(DKEY,cv.toDataURL('image/png'))}catch(e){}}});
 function sizeCanvas(){
  const r=$('#board').getBoundingClientRect(), d=devicePixelRatio||1;if(!r.width) return;
@@ -1945,15 +1950,15 @@ function opOp(op){
 $$('[data-new]').forEach(b=>b.onclick=()=>{
  clearSelection();const r=curRoom(), [kind,n]=b.dataset.new.split(':'), it={id:uid(),kind,x:0,y:0,n:+n||0,rot:0,off:[]};if(kind==='desk'){it.w=160;it.h=70}
  const g=geom(it);it.x=Math.round((r.w-g.w)/20)*10;it.y=Math.round((r.h-g.h)/20)*10;snap();r.items.push(it);selItem=it.id;save();renderSalles()});
-function itemOp(op){
+function itemOp(op,direction=1){
  if(selOp){if(op!=='rot'&&op!=='rot45') opOp(op);return}
  const list=selected();if(list.length>1||op==='dup'&&list.length)return multiOp(op,list);if(list.some(i=>i.fixed))return;
  const r=curRoom(), it=r.items.find(i=>i.id===selItem);if(!it) return;snap();const g0=geom(it);
- if(op==='rot'||op==='rot45'){const d=op==='rot'?90:45, a=it.rot||0;
+ if(op==='rot'||op==='rot45'){const d=op==='rot'?90:45*direction, a=it.rot||0, angle=(a+d+360)%360;
   // Bureau : largeur et profondeur échangées à chaque quart de tour ; îlot : symétrique, un demi-tour le ramène au départ.
-  if(it.kind==='desk'){if(a%90+d>=90)[it.w,it.h]=[it.h,it.w];it.rot=(a+d)%360}
-  else if(it.kind==='block') it.rot=(a+d)%180;else if(it.kind==='table') it.rot=(a+d)%360;
-  const g=geom(it);it.x=Math.round(it.x+(g0.w-g.w)/2);it.y=Math.round(it.y+(g0.h-g.h)/2)}
+  if(it.kind==='desk'){if(a%90+d>=90||a%90+d<0)[it.w,it.h]=[it.h,it.w];it.rot=angle}
+  else if(it.kind==='block') it.rot=angle%180;else if(it.kind==='table') it.rot=angle;
+  const g=geom(it);it.x+=Math.round(g0.w/2)-Math.round(g.w/2);it.y+=Math.round(g0.h/2)-Math.round(g.h/2)}
  else if(op==='minus'||op==='plus'){const d=op==='plus'?1:-1;
   if(it.kind==='table') it.n=clamp(it.n+d,1,8);else if(it.kind==='block') it.n=clamp(it.n+2*d,2,12);else if(it.kind==='round') it.n=clamp(it.n+d,3,10);
   it.off=it.off.filter(i=>i<it.n)}
@@ -1961,6 +1966,21 @@ function itemOp(op){
  const g=geom(it);it.x=clamp(it.x,0,Math.max(0,r.w-g.w));it.y=clamp(it.y,0,Math.max(0,r.h-g.h));
  save();renderSalles()}
 $('#it-rot').onclick=()=>itemOp('rot');$('#it-rot45').onclick=()=>itemOp('rot45');$('#it-minus').onclick=()=>itemOp('minus');$('#it-plus').onclick=()=>itemOp('plus');$('#it-dup').onclick=()=>itemOp('dup');$('#it-del').onclick=()=>itemOp('del');
+// Les petits deltas du pavé tactile s'additionnent sur un même geste.
+let wheelItem=null,wheelSum=0,wheelTime=0;
+$('#rm-stage').addEventListener('wheel',e=>{
+ if(!e.deltaY||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||mv||om||boxDrag||selOp||!selItem)return;
+ const el=e.target.closest('.it');
+ if(!el||el.dataset.id!==selItem)return;
+ const list=selected(),it=list[0];
+ if(list.length!==1||it.fixed||it.kind==='round')return;
+ e.preventDefault();
+ const now=performance.now(),delta=e.deltaY;
+ if(wheelItem!==it||now-wheelTime>200||wheelSum*delta<0)wheelSum=0;
+ wheelTime=now;wheelItem=it;wheelSum+=delta;
+ if(!e.deltaMode&&Math.abs(wheelSum)<32)return;
+ wheelSum=0;itemOp('rot45',Math.sign(delta))
+},{passive:false});
 let mv=null;
 let om=null;
 $('#rm-stage').addEventListener('pointerdown',e=>{
@@ -2066,7 +2086,7 @@ function promptDlg(title,label,val){return new Promise(res=>{openDlg(`<form clas
 function toast(msg,label,fn){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${label?`<button>${esc(label)}</button>`:''}`;t.hidden=false;if(label) t.querySelector('button').onclick=()=>{t.hidden=true;fn()};clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,label?6500:3200)}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copié')}catch(e){toast('Copie impossible ici')}}
 /* Emporter ses données : un fichier à mettre sur la clé USB ou le PC, puis à importer de l'autre côté. */
-const EXPK='en-place-v1-export', lastExp=()=>{try{return +localStorage.getItem(EXPK)||0}catch(e){return 0}};
+let EXPK='en-place-v1-export';const lastExp=()=>{try{return +localStorage.getItem(EXPK)||0}catch(e){return 0}};
 async function exportData(){
  if(saveT){clearTimeout(saveT);writeNow()}
  const d=new Date(), nm=`en-place-donnees-${today()}-${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}.json`, txt=JSON.stringify(S);
@@ -2109,8 +2129,8 @@ function nuBadge(){
  b.setAttribute('class','nu '+st);
  $('#bk').title=!NU.connecte?(NU.reconnecter?'Nuage : reconnexion nécessaire':'Nuage : non connecté'):st==='ok'?'Nuage : à jour':f.etat==='exemple'?'Nuage : classe d\'exemple, rien n\'est envoyé':st==='warn'?'Nuage : à vérifier':'Nuage : envoi en cours'}
 function nuHtml(){
- if(!HOST) return '<p class="mut" style="margin:0">La sauvegarde dans le Nuage marche quand En place ! est ouvert avec le lanceur <b>Applis Pro</b>.</p>';
- if(!NU) return '<p class="mut" style="margin:0">Le lanceur de secours ne gère pas le Nuage : ouvre En place ! avec <b>Applis Pro.exe</b>.</p>';
+ if(!HOST) return '<p class="mut" style="margin:0">Pour utiliser Mon Nuage, ouvre <b>En place.exe</b>.</p>';
+ if(!NU) return '<p class="mut" style="margin:0">Mon Nuage est indisponible. Relance <b>En place.exe</b> pour réessayer.</p>';
  const err=NU.erreur?`<p class="warn" style="margin:0">${esc(NU.erreur)}</p>`:'';
  if(NU.attente) return `<p style="margin:0"><b>Une page de ton Nuage s'est ouverte dans ton navigateur.</b> Connecte-toi comme d'habitude, puis clique sur « Accorder l'accès ». Reviens ensuite ici : la suite se fait toute seule.</p>
   <div class="row"><span class="spin" aria-hidden="true"></span><span class="mut">En attente de ton autorisation…</span><span class="sp"></span>${NU.url?`<a class="filebtn" href="${esc(NU.url)}" target="_blank" rel="noopener">Rouvrir la page</a>`:''}<button data-nu="annuler">Annuler</button></div>`;
@@ -2125,7 +2145,7 @@ function nuHtml(){
  else if(f.etat==='exemple') st='<p class="mut" style="margin:0">Il n\'y a que la classe d\'exemple : rien n\'est envoyé au Nuage, ce qui s\'y trouve déjà reste intact. L\'envoi reprend dès que tu as tes vraies classes.</p>';
  else if(f.etat) st='<p class="mut" style="margin:0"><span class="spin" aria-hidden="true"></span> Envoi au Nuage…</p>';
  else st='<p class="mut" style="margin:0">Chaque modification part dans le Nuage quelques secondes après.</p>';
- return `<p style="margin:0">Connecté à <b>${esc(NU.utilisateur||'')}</b> <span class="mut">· ${esc(NU.serveur||'')} · dossier « Applis Pro »</span></p>${st}${err}
+ return `<p style="margin:0">Connecté à <b>${esc(NU.utilisateur||'')}</b> <span class="mut">· ${esc(NU.serveur||'')}</span></p>${st}${err}
   <div class="row"><button data-nu="envoyer">Envoyer maintenant</button><button data-nu="recuperer">Récupérer depuis le Nuage</button><span class="sp"></span><button class="warn" data-nu="deconnexion">Se déconnecter</button></div>`}
 async function nuAct(a){
  try{
@@ -2140,7 +2160,7 @@ async function nuAct(a){
    NU=await nuApi('/envoyer/en-place'+(a==='forcer'?'?force=1':''),'POST')}
   else if(a==='recuperer') return nuRecover();
   else if(a==='deconnexion'){if(!await ask('Se déconnecter du Nuage ? Tes données restent sur cet ordinateur et dans ton Nuage, mais elles ne seront plus envoyées.','Se déconnecter')){$('#bk').click();return}NU=await nuApi('/deconnexion','POST');$('#bk').click()}
- }catch(e){toast('Le lanceur Applis Pro ne répond pas')}
+ }catch(e){toast('Le lanceur ne répond pas')}
  nuSeen=NU?.connecte?nuF().etat:'';nuBadge();if($('#nu-box')) $('#nu-box').innerHTML=nuHtml()}
 function nuWatch(){clearInterval(nuPoll);let n=0;nuPoll=setInterval(async()=>{await nuRefresh();if(++n>600||!NU||!NU.attente&&nuF().etat!=='envoi'&&nuF().etat!=='attente'){clearInterval(nuPoll);nuPoll=0;if(NU?.connecte&&n>1&&!nuF().etat) toast('Connecté à ton Nuage')}},2000)}
 async function nuRecover(){
@@ -2237,7 +2257,6 @@ document.addEventListener('visibilitychange',tick);
 
 function start(saved){
  S=saved?norm(saved):sample();
- window.claude?.hot?.snapshot?.(()=>({S}));
  document.documentElement.style.setProperty('--hh',$('#top').offsetHeight+'px');
  loadUndo();renderHeader();route();
  // Une lecture ne change pas la date utilisée pour comparer les sauvegardes.
@@ -2245,12 +2264,24 @@ function start(saved){
  setInterval(tick,200);setInterval(()=>{if(cur==='ardoise') S.board.widgets.forEach(w=>{if(w.type==='clock') updClock(w)})},1000)}
 async function boot(){
  // Le dossier du lanceur fait foi, sauf si ce navigateur a une version plus récente (lanceur fermé pendant l'utilisation).
- const srv=await hostInit(), loc=load();let mine=false;try{mine=localStorage.getItem(KEY+'-src')===HOST?.donnees}catch(e){}
+ let srv;
+ try{srv=await hostInit()}catch(e){
+  diskStatus('error','Impossible de lire les données');
+  openDlg('<div class="dl"><h2>Lecture impossible</h2><p>Le fichier de données est inaccessible ou incomplet. Aucun changement ne sera enregistré. Vérifie le dossier donnees et ses sauvegardes avant de réessayer.</p><button id="retry-load">Réessayer</button></div>');
+  $('#retry-load').onclick=()=>location.reload();return}
+ // Un même port peut être réutilisé par une autre installation (clé USB, dossier neuf).
+ let legacy=null;
+ if(HOST){
+  try{if(localStorage.getItem(KEY+'-src')===HOST.donnees)legacy=load()}catch(e){}
+  const suffix='@'+HOST.donnees;
+  KEY+=suffix;UKEY+=suffix;DKEY+=suffix;EXPK+=suffix}
+ loadInk();
+ const loc=load()||legacy, mine=!!HOST;
  const saved=srv&&(!loc||!mine||(srv._t||0)>=(loc._t||0))?srv:loc;
  start(saved);
  if(HOST&&mine&&loc&&saved===loc) pushHost(JSON.stringify(S));
  nuBoot()}
-window.claude?.hot?.ready?window.claude.hot.ready(d=>start(load()||d?.S||null)):boot();
+boot();
 }
 </script>
 </body>

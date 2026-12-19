@@ -1,2 +1,5 @@
 donnees/
 t-*.html
+/dist/
+/En place.exe
+/applis-pro.json
