@@ -221,6 +221,10 @@ main.full{padding:0;max-width:none}
 .leg span>b{font-size:16px;width:20px;text-align:center}
 .ed .it{cursor:grab;touch-action:none;user-select:none}
 .ed .it.sel{outline:3px solid var(--sel);outline-offset:3px}
+/* lignes repères pendant le déplacement d'un meuble */
+.guide{position:absolute;z-index:30;pointer-events:none;background:#e11d74}
+.guide.v{top:0;bottom:0;width:2px;margin-left:-1px}
+.guide.h{left:0;right:0;height:2px;margin-top:-1px}
 .ed .seat{cursor:pointer}
 .ghost-d{position:fixed;z-index:1000;pointer-events:none;background:#fff;color:var(--ink);font:600 16px var(--fb);padding:8px 16px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shD),inset 0 3px 0 var(--cc);transform:translate(-50%,-70%) rotate(-2deg)}
 
@@ -592,7 +596,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
         <button id="it-rot" disabled>Tourner</button><button id="it-minus" disabled>− 1 place</button><button id="it-plus" disabled>+ 1 place</button><button id="it-dup" disabled>Dupliquer</button><button id="it-del" disabled class="warn">Enlever</button>
       </div>
       <div class="stage ed" id="rm-stage"></div>
-      <p class="hint"><b id="rm-sens"></b> Glisse les tables (elles s'alignent tous les 10 cm). Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Table choisie : flèches pour la déplacer, R pour la tourner, Suppr pour l'enlever.</p>
+      <p class="hint"><b id="rm-sens"></b> Glisse les tables : une ligne rose apparaît quand une table s'aligne sur une autre (bord ou milieu) ou sur le milieu de la salle, et elle s'y cale (maintiens Alt pour la placer librement). Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Table choisie : flèches pour la déplacer, R pour la tourner, Suppr pour l'enlever.</p>
     </div>
   </div>
 </section>
@@ -1777,7 +1781,18 @@ addEventListener('pointermove',e=>{
   om.rm=$('#rm-stage .room');return}
  if(!mv) return;const dx=e.clientX-mv.x, dy=e.clientY-mv.y;
  if(!mv.moved){if(Math.hypot(dx,dy)<5) return;mv.moved=true;snap();selItem=mv.it.id;mv.el.classList.add('sel')}
- const g=geom(mv.it), sg=S.ui.flip?-1:1;mv.it.x=clamp(Math.round((mv.ix+sg*dx/mv.k)/10)*10,0,Math.max(0,mv.r.w-g.w));mv.it.y=clamp(Math.round((mv.iy+sg*dy/mv.k)/10)*10,0,Math.max(0,mv.r.h-g.h));
+ const g=geom(mv.it), sg=S.ui.flip?-1:1, R=mv.r;
+ // Repères d'alignement (comme dans Word) : bords et milieux des autres meubles, et milieu de la salle. Alt : sans aimant.
+ const snapAx=(raw,size,ax)=>{const tol=9/mv.k, me=[0,size/2,size];let best=null;
+  if(!e.altKey){const T=[ax==='x'?R.w/2:R.h/2];
+   R.items.forEach(o=>{if(o===mv.it) return;const q=geom(o), a=ax==='x'?o.x:o.y, L=ax==='x'?q.w:q.h;T.push(a,a+L/2,a+L)});
+   for(const t of T) me.forEach(m=>{const d=Math.abs(raw+m-t);if(d<tol&&(!best||d<best.d)) best={d,v:t-m,line:t}})}
+  return best?{v:best.v,line:best.line}:{v:Math.round(raw/10)*10,line:null}};
+ const sx=snapAx(mv.ix+sg*dx/mv.k,g.w,'x'), sy=snapAx(mv.iy+sg*dy/mv.k,g.h,'y');
+ mv.it.x=clamp(Math.round(sx.v),0,Math.max(0,R.w-g.w));mv.it.y=clamp(Math.round(sy.v),0,Math.max(0,R.h-g.h));
+ const rm=mv.el.closest('.room');rm.querySelectorAll('.guide').forEach(n=>n.remove());
+ const guide=(ax,t)=>{const n=document.createElement('i');n.className='guide '+ax;const px=(S.ui.flip?(ax==='v'?R.w:R.h)-t:t)*mv.k;n.style[ax==='v'?'left':'top']=px+'px';rm.appendChild(n)};
+ if(sx.line!=null&&mv.it.x===Math.round(sx.v)) guide('v',sx.line);if(sy.line!=null&&mv.it.y===Math.round(sy.v)) guide('h',sy.line);
  mv.el.style.left=(S.ui.flip?mv.r.w-mv.it.x-g.w:mv.it.x)*mv.k+'px';mv.el.style.top=(S.ui.flip?mv.r.h-mv.it.y-g.h:mv.it.y)*mv.k+'px'});
 addEventListener('pointerup',()=>{
  if(om){om=null;save();renderSalles();return}
