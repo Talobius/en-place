@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>En place !</title>
-<meta name="description" content="Plan de classe, tirage au sort, ardoise et minuteur">
+<meta name="description" content="Plan de classe, tirage au sort, écran de projection et minuteur">
 <link rel="icon" href="favicon.ico">
-<meta name="claude:search" content="En place ! est une appli de classe pour enseignants : plan de classe en glisser-déposer, placement automatique selon des règles (rang imposé, seul à sa table, AESH, élèves à séparer), salles toutes prêtes, impression et projection du plan. Elle propose aussi un tirage au sort avec roue, des groupes aléatoires, un ordre de passage et une ardoise à projeter avec minuteur, signaux de volume et horloge. Elle ressemble à un outil de gestion de classe façon ClassDojo, sans points ni récompenses.">
+<meta name="claude:search" content="En place ! est une appli de classe pour enseignants : plan de classe en glisser-déposer, placement automatique selon des règles (rang imposé, seul à sa table, AESH, élèves à séparer), salles toutes prêtes, impression et projection du plan. Elle propose aussi un tirage au sort avec roue, des groupes aléatoires, un ordre de passage et un écran à projeter avec minuteur, signaux de volume et horloge. Elle ressemble à un outil de gestion de classe façon ClassDojo, sans points ni récompenses.">
 <style>
 /* Police Lexend (licence SIL OFL 1.1, voir polices/OFL.txt), rangée avec l'appli : rien n'est demandé à Internet. */
 @font-face{font-family:'Lexend';font-style:normal;font-weight:400 800;font-display:swap;src:url(polices/lexend-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -161,20 +161,8 @@ main.full{padding:0;max-width:none}
 .wall.win{background:linear-gradient(90deg,#e8f4ff,#bcdcfb 45%,#e8f4ff);box-shadow:inset 0 0 0 calc(var(--k)*1.5px) #fff,0 0 0 1px #8fb9e3;border-radius:calc(var(--k)*2px)}
 .wall.L.win,.wall.R.win{background:repeating-linear-gradient(180deg,transparent 0 calc(var(--k)*56px),#fff calc(var(--k)*56px) calc(var(--k)*59px)),linear-gradient(90deg,#e8f4ff,#bcdcfb 45%,#e8f4ff)}
 .wall.T.win,.wall.B.win{background:repeating-linear-gradient(90deg,transparent 0 calc(var(--k)*56px),#fff calc(var(--k)*56px) calc(var(--k)*59px)),linear-gradient(180deg,#e8f4ff,#bcdcfb 45%,#e8f4ff)}
-/* lumière qui entre par les fenêtres */
-.room:not(.m-edit):not(.crop) .wall.win::after{content:'';position:absolute;pointer-events:none}
-.room:not(.m-edit):not(.crop) .wall.L.win::after{left:100%;top:0;bottom:0;width:calc(var(--k)*130px);background:linear-gradient(90deg,rgba(255,226,150,.30),transparent)}
-.room:not(.m-edit):not(.crop) .wall.R.win::after{right:100%;top:0;bottom:0;width:calc(var(--k)*130px);background:linear-gradient(270deg,rgba(255,226,150,.30),transparent)}
-.room:not(.m-edit):not(.crop) .wall.T.win::after{top:100%;left:0;right:0;height:calc(var(--k)*130px);background:linear-gradient(180deg,rgba(255,226,150,.30),transparent)}
-.room:not(.m-edit):not(.crop) .wall.B.win::after{bottom:100%;left:0;right:0;height:calc(var(--k)*130px);background:linear-gradient(0deg,rgba(255,226,150,.30),transparent)}
-/* porte : ouverture dans le mur et arc de battant */
+/* porte : simple ouverture dans le mur (pas d'arc de battant), fenêtres sans lumière dessinée */
 .wall.door{background:#fdfcf9;box-shadow:inset 0 0 0 0 transparent}
-.wall.door::after{content:'';position:absolute;width:var(--dl);height:var(--dl);pointer-events:none;border:0 dashed #c4a57d;border-width:0}
-.wall.L.door::after{left:100%;top:0;border-top:calc(var(--k)*3px) solid #a07850;border-right-width:1.5px;border-bottom-width:1.5px;border-bottom-right-radius:100%}
-.wall.R.door::after{right:100%;top:0;border-top:calc(var(--k)*3px) solid #a07850;border-left-width:1.5px;border-bottom-width:1.5px;border-bottom-left-radius:100%}
-.wall.T.door::after{top:100%;left:0;border-left:calc(var(--k)*3px) solid #a07850;border-right-width:1.5px;border-bottom-width:1.5px;border-bottom-right-radius:100%}
-.wall.B.door::after{bottom:100%;left:0;border-left:calc(var(--k)*3px) solid #a07850;border-right-width:1.5px;border-top-width:1.5px;border-top-right-radius:100%}
-.crop .wall.door::after,.m-edit .wall.door::after{display:none}
 .wall.L span,.wall.R span{top:50%;writing-mode:vertical-rl;transform:translateY(-50%)}
 .wall.T span,.wall.B span{left:50%;transform:translateX(-50%)}
 .wall.T span{top:calc(100% + 4px)}.wall.B span{bottom:calc(100% + 4px)}
@@ -224,6 +212,12 @@ main.full{padding:0;max-width:none}
 .seat.over{background:rgba(37,99,235,.16);border-radius:10px;box-shadow:inset 0 0 0 2px rgba(37,99,235,.5)}
 .lk{position:absolute;top:2px;right:2px;width:calc(var(--k)*10px);height:calc(var(--k)*10px);color:var(--ink)}
 .ics{display:flex;gap:2px;justify-content:center;font-size:calc(var(--k)*13px);line-height:1.1;white-space:nowrap}
+.adp{font:800 calc(var(--k,1.25)*8.5px)/1.25 var(--fh);font-style:normal;letter-spacing:0;padding:0 calc(var(--k,1.25)*3px);border-radius:calc(var(--k,1.25)*3px);background:#dbe7ff;color:#1d4ed8;align-self:center}
+.adt{font:800 11.5px/1.3 var(--fh);letter-spacing:0;padding:1px 6px;border-radius:6px;background:#dbe7ff;color:#1d4ed8}
+.adp.med,.adt.med{background:#fde0e0;color:#b91c1c}
+.adb{min-height:34px;min-width:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:3px;background:#fff;box-shadow:none;color:var(--mut);font-weight:700;white-space:nowrap}
+.adb:not(.on){opacity:.6}.adb:not(.on):hover{opacity:1}
+.adl{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;color:var(--ink)}
 .leg span>b{font-size:16px;width:20px;text-align:center}
 .ed .it{cursor:grab;touch-action:none;user-select:none}
 .ed .it.sel{outline:3px solid var(--sel);outline-offset:3px}
@@ -234,7 +228,7 @@ main.full{padding:0;max-width:none}
 .stu{width:100%;border-collapse:collapse;font-size:15px}
 .stu th{text-align:left;font:800 13px var(--fh);color:var(--mut);padding:6px;border-bottom:2px solid var(--line);white-space:nowrap}
 .stu td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
-.nmf{display:flex;gap:6px}.nmf input{width:118px}
+.nmf{display:flex;gap:6px}.nmf input{width:104px}.nmf input.f{width:128px}.nmf input.u{width:90px;font-style:italic}.nmf input.u:placeholder-shown{font-style:normal}
 .stu select{padding:0 8px}
 .stu td .ck{min-height:32px;font-size:14px;white-space:nowrap}
 .pl2{display:flex;gap:4px 14px;flex-wrap:nowrap}
@@ -244,12 +238,12 @@ main.full{padding:0;max-width:none}
 .stu tr.nohit{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tgs{display:flex;gap:4px}
-.tg{min-height:36px;width:40px;padding:0;font-size:18px;background:#fff;box-shadow:none}
+.tg{min-height:36px;width:32px;padding:0;font-size:18px;background:#fff;box-shadow:none}
 .tg:not([aria-pressed=true])>*,.tg:not([aria-pressed=true]){filter:grayscale(1);opacity:.45}
 .tg:not([aria-pressed=true]):hover{opacity:.8}
 .tg[aria-pressed=true]{background:var(--accS);border-color:var(--acc);color:var(--accD);filter:none;opacity:1}
 .tgl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:14px;color:var(--mut)}
-.stu .n{width:150px}
+.stu .n{width:96px}.stu select.r{width:104px}.stu select.g{width:92px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-top:18px}
 .pair{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .pair .pt{color:var(--mut)}
@@ -313,15 +307,24 @@ main.full{padding:0;max-width:none}
 .w-rs{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--line) 55%);z-index:3}
 .tm{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:4px 14px 14px}
 .tm-face{position:relative;height:100%;max-width:100%;aspect-ratio:1;justify-self:center;container-type:size}
-.tm-face svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tm-face>svg{width:100%;height:100%;transform:rotate(-90deg)}
 .tm-bg{fill:none;stroke:var(--soft);stroke-width:13}
 .tm-ring{fill:none;stroke:var(--tc,#2563eb);stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .2s linear,stroke .4s}
 .tm-d{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center}
-.tm-t{font:900 min(25cqh,24cqw)/1 var(--fh);font-variant-numeric:tabular-nums;background:none;border:0;padding:0 4px;min-height:0;color:var(--ink);letter-spacing:-.02em}
-.tm-t:hover{border:0}
+.tm-t{font:900 min(25cqh,24cqw)/1 var(--fh);font-variant-numeric:tabular-nums;background:none;border:0;box-shadow:none;padding:0 4px;min-height:0;color:var(--ink);letter-spacing:-.02em;border-radius:12px}
+.tm-t:hover{border:0;background:var(--soft)}.tm.run .tm-t:hover,.tm.up .tm-t:hover{background:none}
+/* réglage façon molette : flèches + / − au-dessus et au-dessous des minutes et des secondes */
+.tm-set{display:grid;grid-template-columns:auto auto auto auto;align-items:center;justify-items:stretch}
+.tm-c{font:900 min(25cqh,24cqw)/1 var(--fh);color:var(--ink);transform:translateY(-.06em)}
+.tm-ar{min-height:0;height:min(10cqh,10cqw);padding:0;margin:0 4px;background:transparent;border:0;box-shadow:none;color:var(--mut);opacity:.6;border-radius:12px;display:grid;place-items:center;touch-action:manipulation;user-select:none}
+.tm-ar:hover{opacity:1;background:var(--soft);border:0;color:var(--ink)}
+.tm-ar:active{transform:scale(.94)}
+.tm-ar svg{height:78%;width:auto;transform:none}
+.tm-d1,.tm-d2{padding:0 1px}.tm-set>.tm-ar:nth-child(1),.tm-set>.tm-ar:nth-child(2),.tm-set>.tm-ar:nth-child(9),.tm-set>.tm-ar:nth-child(10){margin:0 1px}
+.tm.run .tm-ar,.tm.up .tm-ar{visibility:hidden}
 .tm-in{font:900 18cqh/1 var(--fh);width:70cqw;text-align:center;padding:0;min-height:0}
 .tm-m{font:800 min(6.5cqh,7cqw)/1.2 var(--fh);color:var(--mut);margin-top:2cqh}
-.tm.done .tm-t{color:var(--red);animation:blink 1s steps(2,start) infinite}
+.tm.done .tm-t,.tm.done .tm-c{color:var(--red);animation:blink 1s steps(2,start) infinite}
 @keyframes blink{to{visibility:hidden}}
 .tm-bot{display:grid;gap:8px}
 .tm-ctl,.tm-pre{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -427,7 +430,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
  .logo span,.tabs .lg{display:none}
  .top{padding:6px 10px;gap:6px 8px}.top .tr{gap:4px}.top .tr button{min-height:38px;padding:0 10px;font-size:14px}
  .clsb{max-width:150px}
- .tabs{justify-content:space-between;gap:2px}.tabs a{padding:7px 5px;gap:5px;font-size:14px}.tabs a::before{width:7px;height:7px}
+ .tabs{justify-content:space-between;gap:2px}.tabs a{padding:7px 4px;gap:4px;font-size:14px}.tabs a::before{width:7px;height:7px}
  main{padding:10px}.stage{padding:8px;border-radius:14px}.card{padding:14px}
  .bar{gap:6px}.bar button,.bar select{min-height:40px;font-size:14px;padding:0 11px}
  .sth .srch{flex:1 1 100%}
@@ -452,7 +455,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
   <a class="logo" href="#plan" aria-label="En place !"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--acc)"/><rect x="7" y="7" width="20" height="3.2" rx="1.6" fill="#fff" opacity=".55"/><rect x="7" y="14" width="8.5" height="5.5" rx="2" fill="#fff"/><rect x="18.5" y="14" width="8.5" height="5.5" rx="2" fill="#fff"/><rect x="7" y="22" width="8.5" height="5.5" rx="2" fill="#fff"/><rect x="18.5" y="22" width="8.5" height="5.5" rx="2" fill="#fff" opacity=".55"/></svg><span>En place<b>!</b></span></a>
   <div class="cm" id="cm"><button id="cls-btn" class="clsb" aria-haspopup="menu" aria-expanded="false" aria-controls="cls-menu" title="Changer de classe, en créer, en importer"><i class="dot"></i><span id="cls-nm">Classe</span><span class="car" aria-hidden="true">▼</span></button><div id="cls-menu" class="menu" role="menu" hidden></div></div>
   <nav class="tabs" aria-label="Sections">
-    <a href="#plan"><span>Plan<span class="lg"> de classe</span></span></a><a href="#eleves">Élèves</a><a href="#hasard">Hasard</a><a href="#ardoise">Ardoise</a><a href="#salles">Salles</a>
+    <a href="#plan"><span>Plan<span class="lg"> de classe</span></span></a><a href="#eleves">Élèves</a><a href="#hasard">Hasard</a><a href="#ardoise">Projection</a><a href="#salles">Salles</a>
   </nav>
   <div class="tr">
     <button id="pill" class="pill" hidden title="Revenir au minuteur"></button>
@@ -517,7 +520,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
     <h2>Élèves et besoins de placement <span id="st-nb" class="cnt"></span></h2>
     <p class="mut">Le rang imposé, « seul à sa table » et l'AESH sont toujours respectés en priorité. Les profils servent aux règles plus bas ; clique sur un pictogramme pour l'activer.</p>
     <div class="sth"><p class="tgl" id="tg-leg"></p><label class="srch"><span class="vh">Rechercher un élève</span><input id="st-q" type="search" placeholder="Rechercher un élève" autocomplete="off"></label></div>
-    <div class="scroll"><table class="stu"><thead><tr><th>Élève</th><th>Genre</th><th>Rang imposé</th><th>Placement</th><th>Profil</th><th>Note</th><th></th></tr></thead><tbody id="st-body"></tbody></table></div>
+    <div class="scroll"><table class="stu"><thead><tr><th>Élève</th><th>Suivi</th><th>Genre</th><th>Rang imposé</th><th>Placement</th><th>Profil</th><th>Note</th><th></th></tr></thead><tbody id="st-body"></tbody></table></div>
   </section>
   <div class="cols">
     <section class="card"><h2>Élèves à séparer ou à réunir</h2><p class="mut">« Pas à côté » : jamais voisins directs. « Loin » : ni voisins, ni juste devant ou derrière.</p><div id="pairs"></div>
@@ -544,7 +547,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
             <div class="step"><button type="button" data-d="-1" aria-label="Un de moins">−</button><input type="number" id="gr-v" min="1" max="30" value="4" aria-label="Nombre de groupes"><button type="button" data-d="1" aria-label="Un de plus">+</button></div>
             <span id="gr-sum" class="gsum" aria-live="polite"></span></div>
           <div class="row"><label class="ck"><input type="checkbox" id="gr-sep" checked> Séparer les élèves à ne pas mettre ensemble</label><label class="ck"><input type="checkbox" id="gr-mot" checked> Répartir les moteurs</label><label class="ck"><input type="checkbox" id="gr-bav" checked> Répartir les bavards</label><label class="ck"><input type="checkbox" id="gr-mix"> Mélanger filles et garçons</label></div>
-          <div class="row"><button class="pri">Former les groupes</button><button type="button" id="gr-proj">Projeter</button><button type="button" id="gr-copy">Copier</button><button type="button" id="gr-board">Mettre sur l'ardoise</button></div>
+          <div class="row"><button class="pri">Former les groupes</button><button type="button" id="gr-proj">Projeter</button><button type="button" id="gr-copy">Copier</button><button type="button" id="gr-board">Ajouter à la projection</button></div>
         </form>
         <div id="gr-out"></div>
       </div>
@@ -579,6 +582,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
         <label class="fld grow">Nom <input id="rm-name" autocomplete="off"></label>
         <label class="fld">Largeur (cm) <input id="rm-w" type="number" min="300" max="2000" step="10" style="width:100px"></label>
         <label class="fld">Profondeur (cm) <input id="rm-h" type="number" min="300" max="2000" step="10" style="width:100px"></label>
+        <div class="seg2" id="rm-flip" role="group" aria-label="Sens de la salle"><button data-v="desk" title="Comme tu vois la classe depuis ton bureau : tableau en bas">Vue prof</button><button data-v="st" title="Comme les élèves voient la salle : tableau en haut">Vue élèves</button></div>
       </div>
       <div class="bar"><span class="lbl">Ajouter</span>
         <button data-new="table:1" title="Table d'une place">1 place</button><button data-new="table:2" title="Table de deux places">2 places</button><button data-new="table:4" title="Table de quatre places">4 places</button><button data-new="block:4">Îlot de 4</button><button data-new="block:6">Îlot de 6</button><button data-new="round:6" title="Table ronde de six places">Ronde</button><button data-new="desk">Bureau</button>
@@ -588,7 +592,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
         <button id="it-rot" disabled>Tourner</button><button id="it-minus" disabled>− 1 place</button><button id="it-plus" disabled>+ 1 place</button><button id="it-dup" disabled>Dupliquer</button><button id="it-del" disabled class="warn">Enlever</button>
       </div>
       <div class="stage ed" id="rm-stage"></div>
-      <p class="hint">Le tableau est toujours en haut. Glisse les tables (elles s'alignent tous les 10 cm). Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Table choisie : flèches pour la déplacer, R pour la tourner, Suppr pour l'enlever.</p>
+      <p class="hint"><b id="rm-sens"></b> Glisse les tables (elles s'alignent tous les 10 cm). Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Table choisie : flèches pour la déplacer, R pour la tourner, Suppr pour l'enlever.</p>
     </div>
   </div>
 </section>
@@ -617,6 +621,16 @@ const KEY='en-place-v1';
 /* ---------- constantes ---------- */
 const W=[0,10,100,1000], LVL=['Désactivée','Préférence','Forte','Stricte'];
 const TAGS=[['bavard','Bavard','💬'],['agite','Agité','⚡'],['calme','Calme','🍃'],['moteur','Moteur','🚀'],['diff','En difficulté','🧩'],['besoin','Besoin particulier','🤝']], RK_IC='📍';
+/* Suivis repérés à l'import ou cochés à la main (vus seulement par l'enseignant). */
+const ADAPT=[['PPRE','Programme personnalisé de réussite éducative'],['PAP','Plan d\'accompagnement personnalisé (troubles des apprentissages)'],['PPS','Projet personnalisé de scolarisation (handicap, MDPH)'],['ULIS','Unité localisée pour l\'inclusion scolaire'],['PAI','Projet d\'accueil individualisé : besoin médical (allergie, traitement…)']];
+const AD_CODES=ADAPT.map(a=>a[0]), AD_DESC=Object.fromEntries(ADAPT);
+function adOf(t){const s=' '+String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ')+' ', r=new Set();
+ for(const c of AD_CODES) if(s.includes(' '+c+' ')) r.add(c);
+ if(s.includes(' PLAN D ACCOMPAGNEMENT PERSONNALISE')) r.add('PAP');
+ if(s.includes(' PROJET D ACCUEIL INDIVIDUALISE')) r.add('PAI');
+ if(s.includes(' PROGRAMME PERSONNALISE DE REUSSITE')) r.add('PPRE');
+ if(s.includes(' PROJET PERSONNALISE DE SCOLARISATION')) r.add('PPS');
+ return AD_CODES.filter(c=>r.has(c))}
 const TC=Object.fromEntries(TAGS.map(t=>[t[0],t[2]])), TN=Object.fromEntries(TAGS.map(t=>[t[0],t[1]]));
 const RANKS=[['','Libre'],['1','1er rang'],['2','Rangs 1 – 2'],['3','Rangs 1 – 3'],['b','Au fond']];
 const RULES=[
@@ -731,8 +745,10 @@ const cls=()=>S.classes.find(c=>c.id===S.classId)||null;
 const rulesOf=c=>c.rules||(c.rules={...R0,...S.rules});
 const plan=(c=cls())=>c?(c.plans.find(p=>p.id===c.planId)||c.plans[0]):null;
 const room=id=>S.rooms.find(r=>r.id===id)||S.rooms.find(r=>r.id===S.defaultRoom)||S.rooms[0];
-const stu=x=>({id:uid(),first:x.first||'',last:x.last||'',g:x.g||'',rank:'',alone:false,aesh:false,tags:[],note:''});
-const full=s=>((s.first||'')+' '+(s.last||'')).trim()||'?';
+const stu=x=>({id:uid(),first:x.first||'',last:x.last||'',nick:'',g:x.g||'',rank:'',alone:false,aesh:false,tags:[],adapt:Array.isArray(x.ad)?x.ad:[],note:''});
+/* Prénom affiché : le prénom d'usage s'il y en a un (« appelé(e) »), sinon le prénom officiel. */
+const pre=s=>((s.nick||'').trim()||(s.first||'').trim());
+const full=s=>(pre(s)+' '+(s.last||'')).trim()||'?';
 const CPAL=['#f97316','#2563eb','#16a34a','#9333ea','#db2777','#0891b2','#ca8a04','#dc2626','#4f46e5','#0d9488'];
 const sortSt=a=>a.sort((x,y)=>(x.last||'').localeCompare(y.last||'','fr')||(x.first||'').localeCompare(y.first||'','fr'));
 const defBoard=()=>({bg:'slate',dock:true,widgets:[{id:uid(),type:'timer',x:.04,y:.05,...WD.timer,w:.4,h:.74},{id:uid(),type:'signal',x:.5,y:.05,...WD.signal,w:.45,h:.52}]});
@@ -751,7 +767,7 @@ function norm(d){
  if(!s.rooms.length) s.rooms=[mkRoom('mine','Ma salle')];
  if(!s.rooms.some(r=>r.id===s.defaultRoom)) s.defaultRoom=s.rooms[0].id;
  s.classes=(Array.isArray(s.classes)?s.classes:[]).map((c,ci)=>{
-  const st=(c.students||[]).map(x=>({id:x.id||uid(),first:x.first||'',last:x.last||'',g:x.g||'',rank:x.rank||'',alone:!!x.alone,aesh:!!x.aesh,tags:Array.isArray(x.tags)?x.tags:[],note:x.note||''}));
+  const st=(c.students||[]).map(x=>({id:x.id||uid(),first:x.first||'',last:x.last||'',nick:x.nick||'',g:x.g||'',rank:x.rank||'',alone:!!x.alone,aesh:!!x.aesh,tags:Array.isArray(x.tags)?x.tags:[],adapt:Array.isArray(x.adapt)?x.adapt.filter(a=>AD_CODES.includes(a)):[],note:x.note||''}));
   let plans=(c.plans||[]).map(p=>({id:p.id||uid(),name:p.name||'Plan',roomId:p.roomId||s.defaultRoom,assign:p.assign||{},locked:Array.isArray(p.locked)?p.locked:[]}));
   if(!plans.length) plans=[{id:uid(),name:'Plan principal',roomId:s.defaultRoom,assign:{},locked:[]}];
   return {id:c.id||uid(),name:c.name||'Classe',col:/^#[0-9a-f]{6}$/i.test(c.col||'')?c.col:CPAL[ci%CPAL.length],students:st,pairs:(c.pairs||[]).filter(p=>p&&p.a&&p.b),plans,planId:plans.some(p=>p.id===c.planId)?c.planId:plans[0].id,
@@ -766,7 +782,8 @@ function sample(){
  const by=f=>st.find(s=>s.first+' '+s.last===f);
  const set=(f,o)=>Object.assign(by(f),o);
  set('Hugo Mercier',{rank:'1',tags:['besoin'],note:'Vue : au 1er rang'});
- set('Lina Perrin',{aesh:true,tags:['besoin'],note:'AESH en cours'});
+ set('Lina Perrin',{aesh:true,tags:['besoin'],adapt:['PPS'],note:'AESH en cours'});
+ set('Léo Rousseau',{adapt:['PAP']});set('Rose Gauthier',{adapt:['PAI']});
  set('Nathan Roussel',{alone:true,tags:['agite']});
  set('Tom Robin',{tags:['bavard','agite']});
  ['Enzo Lambert','Jules Muller','Sacha Chevalier'].forEach(f=>set(f,{tags:['bavard']}));
@@ -781,11 +798,11 @@ function sample(){
 
 /* ---------- noms affichés ---------- */
 function namer(c,mode=S.ui.names){
- const cnt={};c.students.forEach(s=>{const k=(s.first||'').trim().toLowerCase();cnt[k]=(cnt[k]||0)+1});
+ const cnt={};c.students.forEach(s=>{const k=pre(s).toLowerCase();cnt[k]=(cnt[k]||0)+1});
  const m=new Map();
- c.students.forEach(s=>{let t=(s.first||'').trim()||(s.last||'').trim()||'?';
+ c.students.forEach(s=>{let t=pre(s)||(s.last||'').trim()||'?';
   if(mode==='full') t=full(s);
-  else if(mode==='auto'&&cnt[(s.first||'').trim().toLowerCase()]>1&&s.last) t=s.first.trim()+' '+s.last.trim()[0].toUpperCase()+'.';
+  else if(mode==='auto'&&cnt[pre(s).toLowerCase()]>1&&s.last) t=pre(s)+' '+s.last.trim()[0].toUpperCase()+'.';
   m.set(s.id,t);m.set('aesh:'+s.id,'AESH')});
  return m}
 
@@ -894,9 +911,12 @@ function renderRoom(el,r,o){
   if(x0<1e9){ox=Math.max(0,x0-40);oy=Math.max(0,y0-55);RW=Math.min(r.w,x1+40)-ox;RH=Math.min(r.h,y1+50)-oy}}
  const pw=o.crop?0:24, ph=o.crop?0:34;   // place pour les murs et le tableau (en cm)
  let k=Math.min(cw/(RW+pw),(o.maxH||1e9)/(RH+ph),o.maxK||1.8);k=Math.max(k,o.minK||.5);
- const fl=!!o.flip, F=(x,y,w,h)=>`left:${(fl?RW-x-w:x)*k}px;top:${(fl?RH-y-h:y)*k}px;width:${w*k}px;height:${h*k}px`;
+ // kx : échelle en largeur. Hors éditeur, si le cadre est plus large que la salle, on étire jusqu'à 1,9 fois
+ // pour donner de la place aux prénoms (les noms composés tiennent sans rapetisser).
+ const kx=o.mode==='edit'?k:Math.max(k,Math.min(cw/(RW+pw),k*1.9));
+ const fl=!!o.flip, F=(x,y,w,h)=>`left:${(fl?RW-x-w:x)*kx}px;top:${(fl?RH-y-h:y)*k}px;width:${w*kx}px;height:${h*k}px`;
  const ff={u:'d',d:'u',l:'r',r:'l',c:'c'};
- let h=`<div class="room m-${o.mode}${fl?' flip':''}${o.crop?' crop':''}${o.mode==='show'?' show':''}" style="--k:${k};width:${RW*k}px;height:${RH*k}px">`;
+ let h=`<div class="room m-${o.mode}${fl?' flip':''}${o.crop?' crop':''}${o.mode==='show'?' show':''}" style="--k:${k};--kx:${kx};width:${RW*kx}px;height:${RH*k}px">`;
  h+=`<div class="wall brd" style="${F(RW*.2,0,RW*.6,o.crop?12:24)}"><span>Tableau</span></div>`;
  const SIDE={l:'L',r:'R',t:'T',b:'B'}, OPP={L:'R',R:'L',T:'B',B:'T'};
  for(const q of r.op||[]){let x,y,w,hh;const v=q.wall==='l'||q.wall==='r';
@@ -908,7 +928,7 @@ function renderRoom(el,r,o){
  for(const it of r.items){const g=geom(it);if(o.crop&&it.kind==='desk') continue;
   h+=`<div class="it ${it.kind}${o.sel===it.id?' sel':''}" data-id="${it.id}" style="${F(it.x-ox,it.y-oy,g.w,g.h)}">`;
   if(it.kind==='desk') h+='<span>Bureau</span>';
-  if(it.kind==='round') h+=`<div class="disc" style="left:${(g.w-g.D)/2*k}px;top:${(g.h-g.D)/2*k}px;width:${g.D*k}px;height:${g.D*k}px"></div>`;
+  if(it.kind==='round') h+=`<div class="disc" style="left:${(g.w-g.D)/2*kx}px;top:${(g.h-g.D)/2*k}px;width:${g.D*kx}px;height:${g.D*k}px"></div>`;
   g.seats.forEach((s,i)=>{const key=it.id+':'+i, lx=fl?g.w-s.x-s.w:s.x, ly=fl?g.h-s.y-s.h:s.y, off=(it.off||[]).includes(i);
    let c='seat f-'+(fl?ff[s.face]:s.face)+(off?' off':''), inner='', ti='';
    if(off) inner='<span class="nm" title="Place condamnée">×</span>';
@@ -918,7 +938,7 @@ function renderRoom(el,r,o){
      inner=`<span class="tag${id.startsWith('aesh:')?' aesh':''}"><span class="nm">${esc(nm)}</span>${o.info?dots(o.occ?.get(id)):''}${lk&&o.mode==='plan'?LOCK:''}</span>`;
      if(o.mode==='plan') ti=' tabindex="0"'}
     else{c+=' empty';if(o.mode==='plan') ti=' tabindex="0"'}}
-   h+=`<div class="${c}" data-key="${key}"${ti} style="left:${lx*k}px;top:${ly*k}px;width:${s.w*k}px;height:${s.h*k}px">${inner}</div>`});
+   h+=`<div class="${c}" data-key="${key}"${ti} style="left:${lx*kx}px;top:${ly*k}px;width:${s.w*kx}px;height:${s.h*k}px">${inner}</div>`});
   h+='</div>'}
  el.innerHTML=h+'</div>';
  if(o.mode!=='edit') fitNames(el);
@@ -927,6 +947,7 @@ function dots(st){
  if(!st) return '';
  const d=st.tags.map(t=>`<i title="${esc(TN[t])}">${TC[t]}</i>`);
  if(st.rank) d.push(`<i title="Rang imposé : ${esc(RANKS.find(r=>r[0]===st.rank)?.[1])}">${RK_IC}</i>`);
+ (st.adapt||[]).forEach(a=>d.push(`<i class="adp${a==='PAI'?' med':''}" title="${esc(a+' : '+AD_DESC[a])}">${a}</i>`));
  return d.length?`<span class="ics">${d.join('')}</span>`:''}
 function fitNames(root){
  for(const t of root.querySelectorAll('.tag')){const n=t.querySelector('.nm');if(!n||!t.clientWidth) continue;
@@ -1015,7 +1036,7 @@ function renderPlan(){
  rep+=strong.length?`<ul class="iss">${strong.map(i=>`<li class="${i.l===3?'s':'f'}">${esc(i.t)}</li>`).join('')}</ul>`:'<p class="ok">Les règles strictes et fortes sont toutes respectées.</p>';
  if(prefs) rep+=`<p class="mut" style="font-size:14px;margin-top:6px">${prefs} préférence${prefs>1?'s':''} non satisfaite${prefs>1?'s':''} (normal si la salle est pleine).</p>`;
  $('#pl-rep').innerHTML=rep;
- $('#pl-legc').innerHTML=TAGS.map(t=>`<span><b>${t[2]}</b>${t[1]}</span>`).join('')+`<span><b>${RK_IC}</b>Rang imposé</span><span><b>📌</b>Épinglé</span><span><i class="bx"></i>Contour rouge : règle non tenue</span>`;
+ $('#pl-legc').innerHTML=TAGS.map(t=>`<span><b>${t[2]}</b>${t[1]}</span>`).join('')+`<span><b>${RK_IC}</b>Rang imposé</span><span><b>📌</b>Épinglé</span><span><i class="adp" style="--k:1.25;margin-right:2px">PAP</i>Suivi (PAP, PPRE, PPS, ULIS)</span><span><i class="adp med" style="--k:1.25;margin-right:2px">PAI</i>Besoin médical (PAI)</span><span><i class="bx"></i>Contour rouge : règle non tenue</span>`;
  $('#pl-lock').disabled=!pick?.key;
  $('#pl-lock').textContent=pick?.key&&p.locked.includes(pick.key)?'Désépingler':'Épingler'}
 function moveTo(src,occ,dst){
@@ -1077,7 +1098,13 @@ function setSeg(el,flip){$$('button',el).forEach(b=>b.setAttribute('aria-pressed
 $('#pl-flip').onclick=e=>{const b=e.target.closest('[data-v]');if(!b) return;S.ui.flip=b.dataset.v==='desk';save();renderPlan()};
 $('#pl-info').onclick=()=>{S.ui.info=!S.ui.info;save();renderPlan()};
 $('#pl-names').onchange=e=>{S.ui.names=e.target.value;save();renderPlan()};
-$('#pl-new').onclick=async()=>{const c=cls(), cp=plan(c);const n=await promptDlg('Nouveau plan','Nom du plan',`Plan ${c.plans.length+1}`);if(!n) return;snap();const p={id:uid(),name:n,roomId:cp.roomId,assign:{},locked:[]};c.plans.push(p);c.planId=p.id;autoPlace(c,p);save();renderPlan()};
+// Nouveau plan : on choisit sa salle (la salle par défaut est proposée, pas celle du plan affiché).
+$('#pl-new').onclick=()=>{const c=cls();if(!c) return;const nm=`Plan ${c.plans.length+1}`;
+ openDlg(`<form class="dl" id="np-f"><h2>Nouveau plan</h2><label class="blk">Nom du plan<input name="v" value="${esc(nm)}" autocomplete="off"></label>
+ <label class="blk">Salle<select name="r">${S.rooms.map(r=>`<option value="${r.id}"${r.id===S.defaultRoom?' selected':''}>${esc(r.name)} · ${seatCount(r)} places${r.id===S.defaultRoom?' (par défaut)':''}</option>`).join('')}</select></label>
+ <div class="row end"><button type="button" data-close>Annuler</button><button class="pri">Créer le plan</button></div></form>`);
+ const f=$('#np-f');f.v.select();
+ f.onsubmit=e=>{e.preventDefault();const p={id:uid(),name:f.v.value.trim()||nm,roomId:f.r.value,assign:{},locked:[]};closeDlg();snap();c.plans.push(p);c.planId=p.id;autoPlace(c,p);save();renderPlan()}};
 $('#pl-ren').onclick=async()=>{const p=plan();const n=await promptDlg('Renommer le plan','Nom du plan',p.name);if(!n) return;snap();p.name=n;save();renderPlan()};
 $('#pl-del').onclick=async()=>{const c=cls(), p=plan(c);if(c.plans.length<2) return;if(!await ask(`Supprimer le plan « ${p.name} » ?`,'Supprimer')) return;snap();c.plans=c.plans.filter(x=>x!==p);c.planId=c.plans[0].id;save();renderPlan()};
 
@@ -1125,7 +1152,8 @@ $('#pl-print').onclick=()=>printDlg();
 
 /* ---------- vue Élèves ---------- */
 function rowHtml(s){
- return `<tr data-id="${s.id}"><td><div class="nmf"><input class="f" value="${esc(s.first)}" aria-label="Prénom" placeholder="Prénom"><input class="l" value="${esc(s.last)}" aria-label="Nom" placeholder="Nom"></div></td>
+ return `<tr data-id="${s.id}"><td><div class="nmf"><input class="f" value="${esc(s.first)}" aria-label="Prénom" placeholder="Prénom"><input class="l" value="${esc(s.last)}" aria-label="Nom" placeholder="Nom"><input class="u" value="${esc(s.nick||'')}" aria-label="Prénom d'usage" placeholder="Appelé(e)…" title="Prénom d'usage : affiché à la place du prénom sur le plan, la roue, les groupes et la projection. Laisse vide pour garder le prénom."></div></td>
+ <td><button type="button" class="adb${s.adapt.length?' on':''}" title="${s.adapt.length?esc(s.adapt.map(a=>a+' : '+AD_DESC[a]).join('\n')):'Ajouter un suivi (PAP, PAI, PPRE, PPS, ULIS)'}" aria-label="Suivi de ${esc(full(s))} : ${s.adapt.join(', ')||'aucun'}">${s.adapt.length?s.adapt.map(a=>`<b class="adt${a==='PAI'?' med':''}">${a}</b>`).join(''):'+'}</button></td>
  <td><select class="g" aria-label="Genre">${[['','—'],['F','Fille'],['G','Garçon']].map(([v,t])=>`<option value="${v}"${s.g===v?' selected':''}>${t}</option>`).join('')}</select></td>
  <td><select class="r" aria-label="Rang imposé">${RANKS.map(([v,t])=>`<option value="${v}"${s.rank===v?' selected':''}>${t}</option>`).join('')}</select></td>
  <td><div class="pl2"><label class="ck"><input type="checkbox" class="a"${s.alone?' checked':''}> Seul à sa table</label><label class="ck" title="Un AESH s'assoit à côté de cet élève"><input type="checkbox" class="h"${s.aesh?' checked':''}> AESH</label></div></td>
@@ -1136,18 +1164,23 @@ function renderEleves(){
  const c=cls();
  $('#cl-name').value=c.name;$('#cl-sample').hidden=!c.sample;
  $('#st-nb').textContent=`(${c.students.length})`;
- $('#st-body').innerHTML=c.students.map(rowHtml).join('')||'<tr><td colspan="7" class="mut">Aucun élève. Commence par « Coller une liste ».</td></tr>';
- $('#tg-leg').innerHTML=TAGS.map(t=>`<span>${t[2]} ${t[1]}</span>`).join('');
+ $('#st-body').innerHTML=c.students.map(rowHtml).join('')||'<tr><td colspan="8" class="mut">Aucun élève. Commence par « Coller une liste ».</td></tr>';
+ $('#tg-leg').innerHTML=TAGS.map(t=>`<span>${t[2]} ${t[1]}</span>`).join('')+(()=>{const c=cls(), n=AD_CODES.map(a=>[a,c.students.filter(s=>s.adapt.includes(a)).length]).filter(x=>x[1]);return n.length?`<span class="adl">${n.map(([a,k])=>`<b class="adt${a==='PAI'?' med':''}" title="${esc(AD_DESC[a])}">${a}</b> ${k}`).join(' ')}</span>`:''})();
  filterSt();renderPairs();renderRules()}
 /* Recherche : prénom, nom ou note, sans tenir compte des accents ni des majuscules. */
 const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function filterSt(){
  const q=fold($('#st-q').value.trim()), c=cls();$('#st-nohit')?.remove();if(!c) return;let n=0;
- $$('#st-body tr[data-id]').forEach(tr=>{const s=c.students.find(x=>x.id===tr.dataset.id), ok=!q||!s||q.split(/\s+/).every(w=>fold(s.first+' '+s.last+' '+s.note).includes(w));tr.classList.toggle('nohit',!ok);if(ok) n++});
+ $$('#st-body tr[data-id]').forEach(tr=>{const s=c.students.find(x=>x.id===tr.dataset.id), ok=!q||!s||q.split(/\s+/).every(w=>fold(s.first+' '+(s.nick||'')+' '+s.last+' '+s.note+' '+(s.adapt||[]).join(' ')).includes(w));tr.classList.toggle('nohit',!ok);if(ok) n++});
  $('#st-nb').textContent=q?`(${n} sur ${c.students.length})`:`(${c.students.length})`;
- if(q&&!n) $('#st-body').insertAdjacentHTML('beforeend',`<tr id="st-nohit"><td colspan="7" class="mut">Aucun élève ne correspond à « ${esc($('#st-q').value.trim())} ».</td></tr>`)}
+ if(q&&!n) $('#st-body').insertAdjacentHTML('beforeend',`<tr id="st-nohit"><td colspan="8" class="mut">Aucun élève ne correspond à « ${esc($('#st-q').value.trim())} ».</td></tr>`)}
 $('#st-q').addEventListener('input',filterSt);
 $('#st-q').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.value){e.preventDefault();e.stopPropagation();e.target.value='';filterSt()}});
+function adDlg(s){
+ openDlg(`<form class="dl" id="ad-f"><h2>Suivi de ${esc(full(s))}</h2><p class="mut">Visible seulement par toi : ici, et sur le plan quand « Infos prof » est allumé. Jamais projeté ni imprimé.</p>
+ <div class="prl" style="margin:0">${ADAPT.map(([k,d])=>`<label class="ck"><input type="checkbox" name="a" value="${k}"${s.adapt.includes(k)?' checked':''}> <b class="adt${k==='PAI'?' med':''}">${k}</b> <span class="mut">${esc(d)}</span></label>`).join('')}</div>
+ <div class="row end"><button type="button" data-close>Annuler</button><button class="pri">Enregistrer</button></div></form>`);
+ $('#ad-f').onsubmit=e=>{e.preventDefault();const v=$$('#ad-f [name=a]:checked').map(i=>i.value);closeDlg();snap();s.adapt=AD_CODES.filter(a=>v.includes(a));const c=cls();if(c) c.sample=false;save();renderEleves()}}
 function renderPairs(){
  const c=cls(), m=new Map(c.students.map(s=>[s.id,full(s)]));
  $('#pairs').innerHTML=c.pairs.length?c.pairs.map((p,i)=>`<div class="pair"><b>${esc(m.get(p.a)||'?')}</b><span class="pt">${PT[p.t]||''}</span><b>${esc(m.get(p.b)||'?')}</b><span class="sp"></span><button class="warn" data-i="${i}" aria-label="Supprimer cette contrainte">Retirer</button></div>`).join(''):'<p class="mut">Aucune contrainte pour l\'instant.</p>';
@@ -1162,15 +1195,17 @@ $('#st-body').addEventListener('change',e=>{
  snap();
  if(t.classList.contains('f')) s.first=t.value.trim();
  else if(t.classList.contains('l')) s.last=t.value.trim();
+ else if(t.classList.contains('u')) s.nick=t.value.trim();
  else if(t.classList.contains('g')) s.g=t.value;
  else if(t.classList.contains('r')) s.rank=t.value;
  else if(t.classList.contains('a')) s.alone=t.checked;
  else if(t.classList.contains('h')){s.aesh=t.checked;if(!s.aesh) c.plans.forEach(p=>{for(const [k,v] of Object.entries(p.assign)) if(v==='aesh:'+s.id) delete p.assign[k]})}
  else if(t.classList.contains('n')) s.note=t.value;
- c.sample=false;save();if(t.classList.contains('f')||t.classList.contains('l')) renderPairs()});
+ c.sample=false;save();if(t.classList.contains('f')||t.classList.contains('l')||t.classList.contains('u')) renderPairs()});
 $('#st-body').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b) return;const tr=b.closest('tr[data-id]'), c=cls(), s=c.students.find(x=>x.id===tr.dataset.id);if(!s) return;
  if(b.classList.contains('tg')){snap();const k=b.dataset.t;s.tags=s.tags.includes(k)?s.tags.filter(x=>x!==k):[...s.tags,k];b.setAttribute('aria-pressed',s.tags.includes(k));save()}
+ else if(b.classList.contains('adb')) adDlg(s);
  else if(b.classList.contains('x')){snap();c.students=c.students.filter(x=>x!==s);c.pairs=c.pairs.filter(p=>p.a!==s.id&&p.b!==s.id);
   c.plans.forEach(p=>{for(const [k,v] of Object.entries(p.assign)) if(v===s.id||v==='aesh:'+s.id) delete p.assign[k]});
   save();renderEleves();toast(`${full(s)} retiré(e) de la classe`,'Annuler',undo)}});
@@ -1210,6 +1245,8 @@ function parseList(t,fmt){
  const out=[];
  for(let line of t.split(/\r?\n/)){line=line.trim();if(!line) continue;
   let g='', f=line.split(/\t|;|,/).map(x=>x.trim().replace(/^"|"$/g,'')).filter(Boolean), first='', last='';
+  const isAd=x=>x.split(/[\s\/+]+/).filter(Boolean).every(w=>AD_CODES.includes(w.toUpperCase()));let ad=adOf(f.filter(isAd).join(' '));f=f.filter(x=>!isAd(x));
+  if(f[0]){const ws=f[0].split(/\s+/), keep=ws.filter(w=>!AD_CODES.includes(w));if(keep.length&&keep.length<ws.length){ad=[...new Set([...ad,...ws.filter(w=>AD_CODES.includes(w))])];f[0]=keep.join(' ')}}
   const gi=f.findIndex((x,i)=>i>0&&gm(x));if(gi>0) g=gOf(f.splice(gi,1)[0]);
   f=f.filter(x=>!/\d/.test(x));if(!f.length) continue;   // dates, classes (4A), numéros : ignorés
   const w0=f[0].split(/\s+/), fullish=w0.length>1&&w0.some(isUp)&&w0.some(x=>!isUp(x));
@@ -1220,7 +1257,7 @@ function parseList(t,fmt){
    if(w.length>2&&gm(w[w.length-1])) g=gOf(w.pop());
    ({first,last}=splitName(w.join(' '),fmt))}
   if(/^(nom|prenom|eleve|eleves|nometprenom)$/.test(nrm(first))||/^(nom|prenom)$/.test(nrm(last))) continue;
-  out.push({first:capW(first),last:capW(last),g})}
+  out.push({first:capW(first),last:capW(last),g,ad:AD_CODES.filter(c=>ad.includes(c))})}
  return out}
 function splitRow(line,d){
  const out=[];let cur='', q=false;
@@ -1247,7 +1284,7 @@ function parseTable(t,fmt){
    if(iP>=0&&iN>=0){last=c[iN]||'';first=c[iP]||''}
    else ({first,last}=splitName(c[iE>=0?iE:iN]||'',fmt));
    if(!(first+last).trim()||nrm(first+last)===H[iE>=0?iE:iN]) continue;
-   rows.push({first:capW(first.trim()),last:capW(last.trim()),g:iG>=0?gOf(c[iG]):'',cl:iC>=0?(c[iC]||'').trim():''})}
+   rows.push({first:capW(first.trim()),last:capW(last.trim()),g:iG>=0?gOf(c[iG]):'',cl:iC>=0?(c[iC]||'').trim():'',ad:adOf(c.filter((v,i)=>i!==iN&&i!==iP&&i!==iE&&i!==iG).join(' '))})}
   return {rows,head:true,cls:iC>=0}}
  return null}
 const parseAny=(t,fmt)=>parseTable(t,fmt)||{rows:parseList(t,fmt).map(x=>({...x,cl:''})),head:false,cls:false};
@@ -1262,9 +1299,10 @@ function addStudents(c,name,rows,roomId){
   c=norm({classes:[{name:name||'Classe',col:nextCol(),students:L,plans:[p],planId:p.id}],rooms:S.rooms,defaultRoom:S.defaultRoom}).classes[0];
   S.classes.push(c);if(L.length) autoPlace(c,c.plans[0]);return {c,n:L.length,isNew:true}}
  if(c.sample){c.students=L;c.pairs=[];c.plans.forEach(p=>{p.assign={};p.locked=[]});c.groups=null;c.order=null;c.out=[];c.sample=false;if(name) c.name=name;autoPlace(c,plan(c));return {c,n:L.length}}
- const have=new Set(c.students.map(key)), nw=L.filter(s=>!have.has(key(s)));
+ const have=new Map(c.students.map(s=>[key(s),s])), nw=[];let upd=0;
+ L.forEach(s=>{const o=have.get(key(s));if(!o){nw.push(s);return}const add=s.adapt.filter(x=>!(o.adapt||[]).includes(x));if(add.length){o.adapt=AD_CODES.filter(x=>(o.adapt||[]).includes(x)||add.includes(x));upd++}});
  c.students.push(...nw);const p=plan(c);if(!Object.keys(p.assign).length) autoPlace(c,p);else fillFree(c,p);
- return {c,n:nw.length}}
+ return {c,n:nw.length,upd}}
 /* Favori (bookmarklet) à lancer sur le trombinoscope de Pronote : il relève les noms (jamais les photos)
    et les propose à copier ou à télécharger. Rien n'est envoyé nulle part.
    Idée de lecture des « alt » des photos : Trombiquiz (C. Eyssette, MIT) via ClasseActive. */
@@ -1323,6 +1361,7 @@ function fromJson(t){
 function pronoteDlg(){
  openDlg(`<form class="dl" id="pi-f"><h2>Importer depuis Pronote</h2>
  <ol class="how"><li>Dans Pronote, affiche la <b>liste des élèves</b> (d'une classe, ou de toutes tes classes).</li><li>Exporte-la en <b>CSV</b> avec le bouton d'export en haut à droite de la liste, <i>ou</i> sélectionne la liste et copie-la (Ctrl+A puis Ctrl+C).</li><li>Choisis le fichier ou colle la liste ci-dessous.</li></ol>
+ <p class="mut" style="font-size:13.5px;margin:0">Les <b>PAP, PAI, PPRE, PPS et ULIS</b> sont repérés tout seuls s'ils apparaissent dans une colonne de la liste (par exemple « Projets d'accompagnement », ou un groupe ULIS) : garde ces colonnes dans l'export.</p>
  <details class="fav"><summary>Ou depuis le <b>trombinoscope</b>, avec le favori « Noms Pronote »</summary>
   <ol class="how"><li>Glisse ce bouton dans ta barre de favoris (Ctrl+Maj+B pour l'afficher) : <a class="favb" href="${FAVORI}" draggable="true" title="Glisse-moi dans la barre de favoris">📋 Noms Pronote</a></li>
   <li>Dans Pronote : <b>Mes données → Classes/élèves → Trombinoscope</b>, choisis la classe et fais défiler jusqu'en bas.</li>
@@ -1332,7 +1371,7 @@ function pronoteDlg(){
  <textarea name="list" rows="5" placeholder="… ou colle ici la liste copiée depuis Pronote" aria-label="Liste copiée depuis Pronote"></textarea>
  <div id="pi-p" class="pip"></div>
  <label class="blk" id="pi-rm">Salle des nouvelles classes<select name="room">${S.rooms.map(r=>`<option value="${r.id}"${r.id===S.defaultRoom?' selected':''}>${esc(r.name)}</option>`).join('')}</select></label>
- <p class="mut" style="font-size:13.5px;margin:0">Rien ne part sur Internet : le fichier est lu sur cet ordinateur. Une classe qui existe déjà garde ses élèves et leurs profils ; seuls les nouveaux sont ajoutés.</p>
+ <p class="mut" style="font-size:13.5px;margin:0">Rien ne part sur Internet : le fichier est lu sur cet ordinateur. Une classe qui existe déjà garde ses élèves et leurs profils ; seuls les nouveaux sont ajoutés, et les suivis repérés complètent ceux de chaque élève.</p>
  <div class="row end"><button type="button" data-close>Annuler</button><button class="pri" id="pi-go" disabled>Importer</button></div></form>`,'wide');
  const f=$('#pi-f'), P=$('#pi-p'), drop=$('#pi-drop');let G=[];
  const find=n=>S.classes.find(c=>nrm(c.name)===nrm(n));
@@ -1343,7 +1382,9 @@ function pronoteDlg(){
   $('#pi-go').disabled=!R.rows.length;
   if(!R.rows.length){P.innerHTML=`<p class="mut" style="margin:0">${f.list.value.trim()?'Aucun élève reconnu : vérifie que la liste contient bien les noms.':'Rien à importer pour l\'instant.'}</p>`;return}
   const cur=cls();
-  P.innerHTML=`<b>${R.rows.length} élève${R.rows.length>1?'s':''} trouvé${R.rows.length>1?'s':''}${G.length>1?` dans ${G.length} classes`:''}</b>`+G.map((g,i)=>{
+  const na=R.rows.filter(r=>r.ad?.length), cnt=AD_CODES.map(c=>[c,na.filter(r=>r.ad.includes(c)).length]).filter(x=>x[1]);
+  P.innerHTML=`<b>${R.rows.length} élève${R.rows.length>1?'s':''} trouvé${R.rows.length>1?'s':''}${G.length>1?` dans ${G.length} classes`:''}</b>`
+   +(na.length?`<span class="adl">Suivis repérés : ${cnt.map(([c,n])=>`<b class="adt${c==='PAI'?' med':''}">${c}</b> ${n}`).join(' ')}</span>`:`<small style="padding:0">Aucun PAP, PAI, PPRE, PPS ou ULIS repéré dans cette liste : tu pourras les cocher ensuite dans l'onglet Élèves (colonne « Suivi »).</small>`)+G.map((g,i)=>{
    const ex=g.name&&find(g.name), names=g.rows.slice(0,5).map(r=>esc((r.first+' '+r.last).trim())).join(', ')+(g.rows.length>5?'…':'');
    if(g.name) return `<div class="gr"><label class="ck"><input type="checkbox" data-g="${i}" checked> <b>${esc(g.name)}</b></label><span class="mut">${g.rows.length} élève${g.rows.length>1?'s':''}</span><span class="bdg${ex?'':' n'}">${ex?(ex.sample?'remplace l\'exemple':'classe existante : ajoute les nouveaux'):'nouvelle classe'}</span><small>${names}</small></div>`;
    return `<div class="gr"><select name="tgt" aria-label="Où mettre ces élèves"><option value="__new">Dans une nouvelle classe</option>${S.classes.map(c=>`<option value="${c.id}"${cur&&cur.sample&&c.id===cur.id?' selected':''}>${c.sample?'À la place de l\'exemple':'Ajouter à'} « ${esc(c.name)} »</option>`).join('')}</select><input type="text" name="cname" placeholder="Nom de la classe (ex. : 4e A)" aria-label="Nom de la nouvelle classe" autocomplete="off" value="${esc(f.cname?.value||'')}"><small>${names}</small></div>`}).join('');
@@ -1364,7 +1405,7 @@ function pronoteDlg(){
    if(g.name){if($(`[data-g="${i}"]`,f).checked) done.push(addStudents(find(g.name),g.name,g.rows,f.room.value));return}
    const t=f.tgt.value;done.push(addStudents(t==='__new'?null:S.classes.find(x=>x.id===t),f.cname.value.trim(),g.rows,f.room.value))});
   S.classId=done[0].c.id;pick=null;closeDlg();save();location.hash='#plan';renderAll();
-  toast(done.length>1?`${done.length} classes importées : ${done.map(d=>d.c.name).join(', ')}`:done[0].isNew?`${done[0].c.name} créée et placée (${done[0].n} élèves)`:`${done[0].n} élève${done[0].n>1?'s':''} ajouté${done[0].n>1?'s':''} à ${done[0].c.name}`,'Annuler',undo)};
+  toast(done.length>1?`${done.length} classes importées : ${done.map(d=>d.c.name).join(', ')}`:done[0].isNew?`${done[0].c.name} créée et placée (${done[0].n} élèves)`:`${done[0].n} élève${done[0].n>1?'s':''} ajouté${done[0].n>1?'s':''} à ${done[0].c.name}${done[0].upd?` · suivi mis à jour pour ${done[0].upd} élève${done[0].upd>1?'s':''}`:''}`,'Annuler',undo)};
  upd()}
 function importDlg(mode){
  const isNew=mode==='new', c=cls();
@@ -1479,7 +1520,7 @@ $('#or-out').addEventListener('click',e=>{const b=e.target.closest('[data-id]');
 $('#or-copy').onclick=()=>{const c=cls(), nm=namer(c);if(c.order) copy(c.order.ids.map((id,i)=>`${i+1}. ${nm.get(id)}`).join('\n'))};
 $('#or-proj').onclick=()=>{const c=cls();if(!c.order) return;showOv(`${c.name} · ordre de passage`,box=>{const nm=namer(c);box.innerHTML=`<ol class="ord" style="max-width:900px;margin:auto;font-size:clamp(20px,2.6vw,34px)">${c.order.ids.map(id=>`<li class="${c.order.done.includes(id)?'done':''}"><button style="font-size:inherit;min-height:1.8em">${esc(nm.get(id))}</button></li>`).join('')}</ol>`})};
 
-/* ---------- vue Ardoise ---------- */
+/* ---------- vue Projection (id interne : ardoise) ---------- */
 let AC=null, zTop=10;
 function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume?.()}catch(e){}}
 function chime(short){
@@ -1502,7 +1543,11 @@ function wHead(w){
 function wBody(w){
  const c=cls();
  switch(w.type){
- case 'timer':return `<div class="tm"><div class="tm-face"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="tm-bg" cx="100" cy="100" r="88"/><circle class="tm-ring" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="0"/></svg><div class="tm-d"><button class="tm-t" data-a="edit" title="Clique pour taper une durée">00:00</button><span class="tm-m"></span></div></div>
+ case 'timer':return `<div class="tm"><div class="tm-face"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="tm-bg" cx="100" cy="100" r="88"/><circle class="tm-ring" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="0"/></svg><div class="tm-d"><div class="tm-set">
+  <button class="tm-ar" data-a="adj" data-s="600" aria-label="10 minutes de plus" title="+10 min (maintiens appuyé pour aller vite)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="tm-ar" data-a="adj" data-s="60" aria-label="Une minute de plus" title="+1 min (maintiens appuyé pour aller vite)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><i></i><button class="tm-ar" data-a="adj" data-s="5" aria-label="5 secondes de plus" title="+5 s (maintiens appuyé pour aller vite)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="tm-t tm-d1" data-a="edit" title="Dizaines de minutes : clique pour taper une durée, ou fais tourner la molette">0</button><button class="tm-t tm-d2" data-a="edit" title="Minutes : clique pour taper une durée, ou fais tourner la molette">0</button><b class="tm-c" aria-hidden="true">:</b><button class="tm-t tm-ss" data-a="edit" title="Secondes : clique pour taper une durée, ou fais tourner la molette">00</button>
+  <button class="tm-ar" data-a="adj" data-s="-600" aria-label="10 minutes de moins" title="−10 min"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="tm-ar" data-a="adj" data-s="-60" aria-label="Une minute de moins" title="−1 min"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><i></i><button class="tm-ar" data-a="adj" data-s="-5" aria-label="5 secondes de moins" title="−5 s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ </div><span class="tm-m"></span></div></div>
   <div class="tm-bot"><div class="tm-ctl"><button data-a="minus">−1 min</button><button data-a="go" class="pri tm-go">Démarrer</button><button data-a="plus">+1 min</button><button data-a="reset">Remettre</button></div>
   <div class="tm-pre">${[1,2,3,5,10,15,20].map(m=>`<button data-a="pre" data-m="${m}">${m} min</button>`).join('')}</div></div></div>`;
  case 'signal':{const L=S.signals, i=clamp(w.i||0,0,L.length-1), g=L[i];
@@ -1531,9 +1576,10 @@ function tState(w,now){
  const r=w.run?Math.max(0,(w.end-now)/1000):w.left, p=w.dur?r/w.dur:0;
  return {txt:fmt(Math.ceil(r-.001)),p,col:r<=10&&(w.run||w.rang)?'#cf3f35':p<=.25?'#e07b1a':'#2f7fd6'}}
 function updTimer(w,el,now){
- const s=tState(w,now), t=el.querySelector('.tm-t');if(t) t.textContent=s.txt;
+ const s=tState(w,now), d1=el.querySelector('.tm-d1'), d2=el.querySelector('.tm-d2'), ss=el.querySelector('.tm-ss'), ci=s.txt.lastIndexOf(':');
+ if(d1){let mm=s.txt.slice(0,ci);if(!w.up&&mm.includes(':')){const [h,m]=mm.split(':');mm=String(+h*60+ +m)}mm=mm.padStart(2,'0');d1.textContent=mm.slice(0,-1);d2.textContent=mm.slice(-1);ss.textContent=s.txt.slice(ci+1)}
  const ring=el.querySelector('.tm-ring');if(ring){ring.setAttribute('stroke-dashoffset',(552.92*(1-clamp(s.p,0,1))).toFixed(1));ring.style.opacity=s.p<.003?0:1}
- const tm=el.querySelector('.tm');if(tm){tm.style.setProperty('--tc',s.col);tm.classList.toggle('done',!!w.rang)}
+ const tm=el.querySelector('.tm');if(tm){tm.style.setProperty('--tc',s.col);tm.classList.toggle('done',!!w.rang);tm.classList.toggle('run',!!w.run);tm.classList.toggle('up',!!w.up)}
  const m=el.querySelector('.tm-m');if(m) m.textContent=w.rang?'Temps écoulé !':w.up?(w.run?'Chrono en cours':'Chronomètre'):w.run?'Compte à rebours':'En pause';
  const g=el.querySelector('.tm-go');if(g) g.textContent=w.run?'Pause':w.rang?'Relancer':(w.up?(w.acc?'Reprendre':'Démarrer'):(w.left<w.dur&&w.left>0?'Reprendre':'Démarrer'))}
 function tick(){
@@ -1560,14 +1606,17 @@ function act(w,a,b,el){
  case 'go':unlock();
   if(w.up){if(w.run){w.acc+=(now-w.start)/1000;w.run=false}else{w.start=now;w.run=true}}
   else if(w.run){w.left=Math.max(0,(w.end-now)/1000);w.run=false}
-  else{if(w.left<=.05) w.left=w.dur;w.end=now+w.left*1000;w.run=true;w.rang=false}break;
+  else{if(w.left<=.05) w.left=w.dur;if(w.left<=.05) return;w.end=now+w.left*1000;w.run=true;w.rang=false}break;
+ case 'adj':{if(w.up) return;const d=+b.dataset.s;w.rang=false;
+  if(w.run){w.end=Math.max(now+1000,w.end+d*1000);w.dur=Math.max(w.dur,(w.end-now)/1000)}
+  else{const fresh=w.left>=w.dur-.05||w.left<=.05;w.left=clamp(Math.round(w.left)+d,0,99*60+59);w.dur=fresh?w.left:Math.max(w.dur,w.left)}break}
  case 'reset':w.run=false;w.rang=false;w.left=w.dur;w.acc=0;break;
  case 'plus':if(w.up) return;w.rang=false;if(w.run){w.end+=60000;w.dur=Math.max(w.dur,(w.end-now)/1000)}else{w.left=Math.max(0,w.left)+60;w.dur=Math.max(w.dur,w.left);if(w.left===60) w.dur=60}break;
  case 'minus':if(w.up) return;if(w.run){w.end=Math.max(now+1000,w.end-60000)}else{w.left=Math.max(10,w.left-60);if(w.left<w.dur) w.dur=Math.max(w.left,w.dur-60)}break;
  case 'pre':unlock();w.up=false;w.dur=w.left=(+b.dataset.m)*60;w.end=now+w.dur*1000;w.run=true;w.rang=false;break;
  case 'mode':w.up=!w.up;w.run=false;w.rang=false;w.acc=0;w.left=w.dur;save();rerenderW(w);return;
  case 'snd':w.sound=!w.sound;if(w.sound){unlock();chime(1)}save();rerenderW(w);return;
- case 'edit':{if(w.run||w.up) return;const inp=document.createElement('input');inp.className='tm-in';inp.value=fmt(w.left||w.dur);inp.setAttribute('aria-label','Durée en minutes, ou minutes:secondes');b.replaceWith(inp);inp.focus();inp.select();let ok=false;
+ case 'edit':{if(w.run||w.up) return;const inp=document.createElement('input');inp.className='tm-in';inp.value=fmt(w.left||w.dur);inp.setAttribute('aria-label','Durée en minutes, ou minutes:secondes');(b.closest('.tm-set')||b).replaceWith(inp);inp.focus();inp.select();let ok=false;
   const fin=keep=>{if(ok) return;ok=true;if(keep){const s=parseDur(inp.value);if(s>0){w.dur=w.left=s;w.rang=false;save()}}rerenderW(w)};
   inp.onkeydown=e=>{if(e.key==='Enter') fin(true);if(e.key==='Escape') fin(false)};inp.onblur=()=>fin(true);return}
  case 'next':w.i=((w.i||0)+1)%S.signals.length;save();rerenderW(w);return;
@@ -1598,7 +1647,16 @@ addEventListener('pointermove',e=>{
  if(wd.rs){w.w=clamp(wd.ow+dx,180/B.width,1-w.x);w.h=clamp(wd.oh+dy,130/B.height,1-w.y);el.style.width=w.w*100+'%';el.style.height=w.h*100+'%'}
  else{w.x=clamp(wd.ox+dx,0,1-Math.min(w.w,.2));w.y=clamp(wd.oy+dy,0,1-50/B.height);el.style.left=w.x*100+'%';el.style.top=w.y*100+'%'}});
 addEventListener('pointerup',()=>{if(wd){wd=null;save()}});
-wg.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT') return;const el=b.closest('.w'), w=wById(el?.dataset.id);if(w) act(w,b.dataset.a,b,el)});
+/* flèches du minuteur : maintenir appuyé répète (de plus en plus vite) ; molette sur les minutes ou les secondes */
+let tmHold=0, tmHeld=false;
+const tmStop=()=>{clearTimeout(tmHold);tmHold=0};
+wg.addEventListener('pointerdown',e=>{const b=e.target.closest('.tm-ar');if(!b||e.button) return;tmHeld=false;tmStop();
+ const rep=t=>{tmHold=setTimeout(()=>{const el=b.closest('.w'), w=wById(el?.dataset.id);if(!w||!b.isConnected) return tmStop();tmHeld=true;act(w,'adj',b,el);rep(Math.max(60,t*.8))},t)};rep(450);
+ b.addEventListener('pointerleave',tmStop,{once:true})});
+addEventListener('pointerup',tmStop);addEventListener('pointercancel',tmStop);
+wg.addEventListener('wheel',e=>{const t=e.target.closest('.tm-d1,.tm-d2,.tm-ss');if(!t) return;const el=t.closest('.w'), w=wById(el?.dataset.id);if(!w||w.up||w.run) return;
+ e.preventDefault();act(w,'adj',{dataset:{s:(t.classList.contains('tm-d1')?600:t.classList.contains('tm-d2')?60:5)*(e.deltaY<0?1:-1)}},el)},{passive:false});
+wg.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT') return;if(tmHeld&&b.classList.contains('tm-ar')){tmHeld=false;return}const el=b.closest('.w'), w=wById(el?.dataset.id);if(w) act(w,b.dataset.a,b,el)});
 wg.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='norep'){const w=wById(t.closest('.w').dataset.id);w.norep=t.checked;save();rerenderW(w)}});
 let txT=0;
 wg.addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('tx')) return;const w=wById(t.closest('.w').dataset.id);w.text=t.innerText;clearTimeout(txT);txT=setTimeout(save,300)});
@@ -1633,7 +1691,7 @@ cv.addEventListener('pointermove',e=>{if(!drawing) return;const {d,r}=drawing, n
 cv.addEventListener('pointerup',()=>{if(drawing) saveInk();drawing=null});cv.addEventListener('pointercancel',()=>{if(drawing) saveInk();drawing=null});
 function sigDlg(){
  let L=clone(S.signals);
- openDlg(`<form class="dl" id="sg-f"><h2>Signaux de l'ardoise</h2><p class="mut">Un clic sur le grand panneau passe au signal suivant. Couleur, titre, précision et pictogramme se modifient ici.</p><div id="sg-rows"></div>
+ openDlg(`<form class="dl" id="sg-f"><h2>Signaux de la projection</h2><p class="mut">Un clic sur le grand panneau passe au signal suivant. Couleur, titre, précision et pictogramme se modifient ici.</p><div id="sg-rows"></div>
  <div class="row"><button type="button" id="sg-add">Ajouter un signal</button><button type="button" id="sg-rst">Revenir aux signaux de départ</button></div>
  <div class="row end"><button type="button" data-close>Annuler</button><button class="pri">Enregistrer</button></div></form>`,'wide');
  const read=()=>{L=$$('#sg-rows .sgr').map(r=>({color:r.querySelector('[type=color]').value,label:r.querySelector('.l').value,sub:r.querySelector('.s').value,icon:r.querySelector('select').value}))};
@@ -1660,7 +1718,9 @@ function renderSalles(){
  $('#it-minus').textContent=op?'Plus étroite':'− 1 place';$('#it-plus').textContent=op?'Plus large':'+ 1 place';
  $('#rm-selt').textContent=op?`${op.k==='door'?'Porte':'Fenêtres'} (${op.len} cm)`:it?({table:`Table de ${it.n} place${it.n>1?'s':''}`,block:`Îlot de ${it.n}`,round:`Table ronde de ${it.n}`,desk:'Bureau'})[it.kind]:'Clique une table, une fenêtre ou une porte pour la modifier';
  drawRoomStage(r)}
-function drawRoomStage(r){const st=$('#rm-stage');renderRoom(st,r,{mode:'edit',sel:selItem,selOp,maxH:Math.max(420,innerHeight-st.getBoundingClientRect().top-scrollY-30)})}
+function drawRoomStage(r){const st=$('#rm-stage');setSeg($('#rm-flip'),S.ui.flip);
+ $('#rm-sens').textContent=S.ui.flip?'Vue prof : la salle est vue depuis ton bureau (tableau en bas), dans le même sens que ton plan.':'Vue élèves : la salle est vue depuis le fond (tableau en haut), dans le même sens que ton plan.';
+ renderRoom(st,r,{mode:'edit',flip:S.ui.flip,sel:selItem,selOp,maxH:Math.max(420,innerHeight-st.getBoundingClientRect().top-scrollY-30)})}
 $('#rm-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b) return;selRoom=b.dataset.id;selItem=null;selOp=null;renderSalles()});
 $$('[data-newop]').forEach(b=>b.onclick=()=>{
  // Nouvelle ouverture : sur le mur de droite pour une porte, de gauche pour une fenêtre, à un endroit libre si possible.
@@ -1711,14 +1771,14 @@ addEventListener('pointermove',e=>{
  if(om){
   // Fenêtre ou porte : elle suit le pointeur et se colle au mur le plus proche.
   if(!om.moved){if(Math.hypot(e.clientX-om.x,e.clientY-om.y)<5) return;om.moved=true;snap()}
-  const {o,r,rm,k}=om, b=rm.getBoundingClientRect(), x=(e.clientX-b.left-rm.clientLeft)/k, y=(e.clientY-b.top-rm.clientTop)/k;
+  const {o,r,rm,k}=om, b=rm.getBoundingClientRect();let x=(e.clientX-b.left-rm.clientLeft)/k, y=(e.clientY-b.top-rm.clientTop)/k;if(S.ui.flip){x=r.w-x;y=r.h-y}
   const d={l:x,r:r.w-x,t:y,b:r.h-y};o.wall=Object.keys(d).reduce((a,c)=>d[c]<d[a]?c:a);
   o.p=Math.round(((o.wall==='l'||o.wall==='r'?y:x)-o.len/2)/10)*10;opFit(r,o);drawRoomStage(r);
   om.rm=$('#rm-stage .room');return}
  if(!mv) return;const dx=e.clientX-mv.x, dy=e.clientY-mv.y;
  if(!mv.moved){if(Math.hypot(dx,dy)<5) return;mv.moved=true;snap();selItem=mv.it.id;mv.el.classList.add('sel')}
- const g=geom(mv.it);mv.it.x=clamp(Math.round((mv.ix+dx/mv.k)/10)*10,0,Math.max(0,mv.r.w-g.w));mv.it.y=clamp(Math.round((mv.iy+dy/mv.k)/10)*10,0,Math.max(0,mv.r.h-g.h));
- mv.el.style.left=mv.it.x*mv.k+'px';mv.el.style.top=mv.it.y*mv.k+'px'});
+ const g=geom(mv.it), sg=S.ui.flip?-1:1;mv.it.x=clamp(Math.round((mv.ix+sg*dx/mv.k)/10)*10,0,Math.max(0,mv.r.w-g.w));mv.it.y=clamp(Math.round((mv.iy+sg*dy/mv.k)/10)*10,0,Math.max(0,mv.r.h-g.h));
+ mv.el.style.left=(S.ui.flip?mv.r.w-mv.it.x-g.w:mv.it.x)*mv.k+'px';mv.el.style.top=(S.ui.flip?mv.r.h-mv.it.y-g.h:mv.it.y)*mv.k+'px'});
 addEventListener('pointerup',()=>{
  if(om){om=null;save();renderSalles();return}
  if(!mv) return;const m=mv;mv=null;
@@ -1726,6 +1786,7 @@ addEventListener('pointerup',()=>{
  save();renderSalles()});
 $('#rm-def').onclick=()=>{const r=curRoom();snap();S.defaultRoom=r.id;save();renderSalles();if(plansElsewhere(r).length) useRoomDlg(r,true);else toast('Les nouvelles classes seront placées dans cette salle.')};
 $('#rm-use').onclick=()=>useRoomDlg(curRoom());
+$('#rm-flip').onclick=e=>{const b=e.target.closest('[data-v]');if(!b) return;S.ui.flip=b.dataset.v==='desk';save();renderSalles()};
 const roomUsers=r=>S.classes.flatMap(c=>c.plans.filter(p=>p.roomId===r.id).map(p=>c.plans.length>1?c.name+' ('+p.name+')':c.name));
 const plansElsewhere=r=>S.classes.flatMap(c=>c.plans.filter(p=>p.roomId!==r.id).map(p=>({c,p})));
 // Les plans gardent leur salle : on propose de les passer dans celle-ci (les élèves y sont replacés selon les règles).
@@ -1862,13 +1923,13 @@ addEventListener('keydown',e=>{
  if(cur==='salles'&&selOp&&!inField(e.target)){
   const r=curRoom(), o=r.op.find(x=>x.id===selOp);if(!o) return;
   const d={ArrowLeft:-10,ArrowUp:-10,ArrowRight:10,ArrowDown:10}[e.key];
-  if(d){e.preventDefault();snap();o.p+=d;opFit(r,o);save();renderSalles()}
+  if(d){e.preventDefault();snap();o.p+=S.ui.flip?-d:d;opFit(r,o);save();renderSalles()}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();opOp('del')}
   return}
  if(cur==='salles'&&selItem&&!inField(e.target)){
   const r=curRoom(), it=r.items.find(i=>i.id===selItem);if(!it) return;const g=geom(it);
   const mvk={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
-  if(mvk){e.preventDefault();snap();it.x=clamp(it.x+mvk[0],0,r.w-g.w);it.y=clamp(it.y+mvk[1],0,r.h-g.h);save();renderSalles()}
+  if(mvk){e.preventDefault();snap();const sg=S.ui.flip?-1:1;it.x=clamp(it.x+sg*mvk[0],0,r.w-g.w);it.y=clamp(it.y+sg*mvk[1],0,r.h-g.h);save();renderSalles()}
   else if(e.key==='r'||e.key==='R') itemOp('rot');
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();itemOp('del')}}
  if(cur==='plan'&&e.key==='Escape'&&pick){pick=null;renderPlan()}});
