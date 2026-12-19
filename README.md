@@ -2,7 +2,7 @@
 
 **Préparez votre plan de classe et projetez les consignes du cours depuis une seule application.** Dessinez la salle, placez les élèves à la main ou à partir de vos règles, puis ajustez le résultat. Les outils de classe fonctionnent hors ligne.
 
-[**Télécharger le ZIP**](https://github.com/Talobius/en-place/archive/refs/heads/main.zip) · [Prise en main](#prise-en-main) · [Sauvegardes](#sauvegardes)
+[**⬇ Télécharger En place ! pour Windows (ZIP)**](https://github.com/Talobius/en-place/releases/latest/download/En-place-Windows.zip) · [Toutes les versions](https://github.com/Talobius/en-place/releases) · [Prise en main](#prise-en-main) · [Sauvegardes](#sauvegardes)
 
 ## Démarrer
 
@@ -24,7 +24,16 @@ Vous pouvez aussi ouvrir **index.html** directement dans un navigateur récent. 
 
 Pour montrer le plan aux élèves, utilisez **Projeter**. Les repères réservés au professeur sont masqués dans cette vue et à l’impression. Pour créer un PDF, choisissez **Imprimer / PDF** puis la destination PDF de votre navigateur.
 
+## Raccourcis utiles
+
+- **Plan** — Saisissez quelques lettres du nom ou du prénom pour repérer un élève. Survolez une règle non respectée pour retrouver les places concernées.
+- **Salles** — Tracez un rectangle depuis le sol ou maintenez **Ctrl** en cliquant sur les meubles. Alignez la sélection en ligne ou en colonne. À partir de trois meubles, vous pouvez répartir les espaces. **Ctrl + D** duplique la sélection. **Verrouiller** empêche les déplacements involontaires.
+- **Projection** — Double-cliquez sur le titre d’un module pour l’agrandir. **Échap** rétablit sa taille. **Masquer** dissimule les outils et, avec une souris, les commandes réapparaissent au survol.
+- **Annuler et rétablir** — Utilisez **Ctrl + Z** puis **Ctrl + Y** pour revenir sur une modification du plan ou de la salle et la rétablir.
+
 ## Sauvegardes
+
+Le point du bouton **Sauvegarde** indique l’état local. Il est orange pendant l’écriture, vert lorsqu’elle aboutit et rouge en cas d’échec. Survolez-le pour lire le détail. L’icône du nuage indique séparément l’état de la synchronisation.
 
 - **Avec le lanceur Windows**, les données sont enregistrées dans `donnees/` à côté du programme. Le lanceur conserve jusqu’à 30 copies quotidiennes dans `donnees/sauvegardes/`.
 - **Pour changer de poste ou mettre à jour l’application**, ouvrez **Sauvegarde → Enregistrer mes données dans un fichier**. Gardez cette copie à part. Sur le poste de destination, utilisez **Importer un fichier** et vérifiez les classes et dates avant de confirmer le remplacement.
