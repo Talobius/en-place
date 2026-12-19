@@ -467,7 +467,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
  body.printing>*:not(#print){display:none!important}
  body.printing{background:#fff}
  body.printing #print{display:block;color:#000}
- #print h1{font-size:20pt;margin:0}
+ #print h1{font-size:18pt;margin:0 0 6px}
  #print p{font-size:11pt;margin:2px 0 8px;color:#333}
  #print .room{box-shadow:0 0 0 1px #777;background:#fff}
  #print .tag{box-shadow:inset 0 -2px 0 #999;border-color:#777;background:#fff}
@@ -1181,16 +1181,16 @@ function printDlg(all){if(all&&!cls()) all=false;
  $('#pr-f').onsubmit=e=>{e.preventDefault();const f=e.target, v=f.v.value, nf=f.nf.checked, w=f.w.value;
   if(!!S.ui.bw!==f.bw.checked){S.ui.bw=f.bw.checked;save()}closeDlg();doPrint(v,nf,w==='all',f.bw.checked)}}
 function doPrint(v,nf,all,bw){
- const area=$('#print'), d=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+ const area=$('#print');
  // Toutes les classes : le plan affiché de chacune, s'il a des élèves placés (la classe d'exemple seulement si elle est seule).
  let L=all?S.classes.filter(c=>!c.sample||S.classes.length===1).map(c=>({c,p:plan(c)})):[{c:cls(),p:plan()}];
  const skip=L.filter(x=>!Object.keys(x.p.assign).length).map(x=>x.c.name);L=L.filter(x=>Object.keys(x.p.assign).length);
  if(!L.length){toast('Aucun plan avec des élèves placés à imprimer');return}
  const views=v==='both'?[true,false]:[v==='desk'], pages=L.flatMap(x=>views.map(fl=>({...x,fl,r:room(x.p.roomId)})));
- area.innerHTML=pages.map((g,i)=>`<div style="--cc:${g.c.col};${i?'break-before:page;':''}"><h1>${esc(g.c.name)} — ${esc(g.p.name)}</h1><p>${esc(g.r.name)} · ${g.fl?'vue prof, depuis le bureau (tableau en bas)':'vue élèves (tableau en haut)'} · ${d}</p><div class="ps"></div></div>`).join('');
+ area.innerHTML=pages.map((g,i)=>`<div style="--cc:${g.c.col};${i?'break-before:page;':''}"><h1>${esc(g.c.name)}</h1><div class="ps"></div></div>`).join('');
  area.classList.toggle('bw',!!bw);
- area.style.cssText='display:block;position:absolute;left:-12000px;top:0;width:1040px;background:#fff;color:#000';
- $$('.ps',area).forEach((el,i)=>{const g=pages[i];renderRoom(el,g.r,{mode:'show',flip:g.fl,assign:g.p.assign,names:namer(g.c,nf?'full':S.ui.names),info:false,crop:true,width:1000,maxH:600,maxK:3})});
+ area.style.cssText='display:block;position:absolute;left:-12000px;top:0;width:1060px;background:#fff;color:#000';
+ $$('.ps',area).forEach((el,i)=>{const g=pages[i];renderRoom(el,g.r,{mode:'show',flip:g.fl,assign:g.p.assign,names:namer(g.c,nf?'full':S.ui.names),info:false,crop:true,width:1054,maxH:675,maxK:4})});
  if(skip.length) toast(`Pas imprimé${skip.length>1?'s':''}, aucun élève placé : ${skip.join(', ')}`);
  area.style.cssText='';document.body.classList.add('printing');
  const done=()=>document.body.classList.remove('printing');
