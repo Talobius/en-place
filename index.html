@@ -595,10 +595,10 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
         <button data-newop="win">Fenêtre</button><button data-newop="door">Porte</button>
       </div>
       <div class="bar"><span class="lbl" id="rm-selt">Clique une table pour la modifier</span>
-        <button id="it-rot" disabled>Tourner</button><button id="it-minus" disabled>− 1 place</button><button id="it-plus" disabled>+ 1 place</button><button id="it-dup" disabled>Dupliquer</button><button id="it-del" disabled class="warn">Enlever</button>
+        <button id="it-rot45" disabled title="Tourner d'un huitième de tour (Maj + R)">↻ 45°</button><button id="it-rot" disabled title="Tourner d'un quart de tour (R)">↻ 90°</button><button id="it-minus" disabled>− 1 place</button><button id="it-plus" disabled>+ 1 place</button><button id="it-dup" disabled>Dupliquer</button><button id="it-del" disabled class="warn">Enlever</button>
       </div>
       <div class="stage ed" id="rm-stage"></div>
-      <p class="hint"><b id="rm-sens"></b> Glisse les tables : une ligne rose apparaît quand une table s'aligne sur une autre (bord ou milieu) ou sur le milieu de la salle, et elle s'y cale (maintiens Alt pour la placer librement). Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Table choisie : flèches pour la déplacer, R pour la tourner, Suppr pour l'enlever.</p>
+      <p class="hint"><b id="rm-sens"></b> Glisse les tables : une ligne rose apparaît quand une table s'aligne sur une autre (bord ou milieu) ou sur le milieu de la salle, et elle s'y cale (maintiens Alt pour la placer librement). Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Table choisie : flèches pour la déplacer, R pour la tourner d'un quart de tour, Maj + R d'un huitième (45°), Suppr pour l'enlever.</p>
     </div>
   </div>
 </section>
@@ -676,7 +676,14 @@ const LOCK='<span class="lk" title="Épinglé">📌</span>';
 /* ---------- géométrie des salles ---------- */
 const SW=65, SD=50;
 function geom(it){
- const r=it.rot||0, n=it.n||2, s=[];
+ const g=geom0(it);g.iw=g.w;g.ih=g.h;g.ix=0;g.iy=0;g.a=0;
+ if(it.kind!=='round'&&(it.rot||0)%90===45){const B=Math.round((g.w+g.h)/Math.SQRT2);g.a=45;g.ix=(B-g.w)/2;g.iy=(B-g.h)/2;g.w=B;g.h=B}
+ return g}
+/* position réelle d'un point (px,py) de la table une fois tournée, dans les coordonnées de la salle */
+function tiltPt(it,g,px,py){const cx=it.x+g.w/2, cy=it.y+g.h/2, dx=it.x+g.ix+px-cx, dy=it.y+g.iy+py-cy;
+ if(!g.a) return [cx+dx,cy+dy];const c=Math.SQRT1_2;return [cx+(dx-dy)*c,cy+(dx+dy)*c]}
+function geom0(it){
+ const r=(it.rot||0)-(it.rot||0)%90, n=it.n||2, s=[];
  if(it.kind==='desk') return {w:it.w||160,h:it.h||70,seats:s};
  if(it.kind==='table'){
   if(r%180===0){for(let i=0;i<n;i++) s.push({x:i*SW,y:0,w:SW,h:SD,face:r===0?'u':'d'});return {w:SW*n,h:SD,seats:s}}
@@ -711,7 +718,7 @@ function mini(r){
   s+=`<rect x="${o.wall==='r'?r.w-16:v?0:o.p}" y="${o.wall==='b'?r.h-16:v?o.p:0}" width="${v?16:o.len}" height="${v?o.len:16}" style="fill:${o.k==='door'?'#b45309':'#93c5fd'}"/>`}
  for(const it of r.items){const g=geom(it);
   if(it.kind==='round') s+=`<circle cx="${it.x+g.w/2}" cy="${it.y+g.h/2}" r="${g.D/2}" style="fill:var(--wood)"/>`;
-  else s+=`<rect x="${it.x}" y="${it.y}" width="${g.w}" height="${g.h}" style="fill:${it.kind==='desk'?'var(--mut)':'var(--wood)'};stroke:var(--woodE)" stroke-width="4"/>`}
+  else s+=`<rect x="${it.x+g.ix}" y="${it.y+g.iy}" width="${g.iw}" height="${g.ih}"${g.a?` transform="rotate(45 ${it.x+g.w/2} ${it.y+g.h/2})"`:''} style="fill:${it.kind==='desk'?'var(--mut)':'var(--wood)'};stroke:var(--woodE)" stroke-width="4"/>`}
  return s+'</svg>'}
 
 /* ---------- état ---------- */
@@ -768,7 +775,7 @@ function norm(d){
  if(!s.board||!Array.isArray(s.board.widgets)) s.board=defBoard();
  s.rooms=(Array.isArray(s.rooms)?s.rooms:[]).map(r=>({id:r.id||uid(),name:r.name||'Salle',w:+r.w||820,h:+r.h||720,
   op:Array.isArray(r.op)?r.op.filter(o=>o&&['l','r','t','b'].includes(o.wall)).map(o=>({id:o.id||uid(),k:o.k==='door'?'door':'win',wall:o.wall,p:+o.p||0,len:+o.len||90})):opsFrom(r.win||'left',r.door||'avd',+r.h||720),
-  items:(r.items||[]).map(it=>{const o={id:it.id||uid(),kind:it.kind||'table',x:+it.x||0,y:+it.y||0,n:+it.n||0,rot:+it.rot||0,off:Array.isArray(it.off)?it.off:[]};if(o.kind==='desk'){o.w=+it.w||160;o.h=+it.h||70}else if(!o.n)o.n=2;return o})}));
+  items:(r.items||[]).map(it=>{const o={id:it.id||uid(),kind:it.kind||'table',x:+it.x||0,y:+it.y||0,n:+it.n||0,rot:((Math.round((+it.rot||0)/45)*45)%360+360)%360,off:Array.isArray(it.off)?it.off:[]};if(o.kind==='desk'){o.w=+it.w||160;o.h=+it.h||70}else if(!o.n)o.n=2;return o})}));
  s.rooms.forEach(r=>r.op.forEach(o=>opFit(r,o)));
  if(!s.rooms.length) s.rooms=[mkRoom('mine','Ma salle')];
  if(!s.rooms.some(r=>r.id===s.defaultRoom)) s.defaultRoom=s.rooms[0].id;
@@ -816,17 +823,18 @@ function namer(c,mode=S.ui.names){
 function seatsOf(r){
  const out=[];
  for(const it of r.items){if(it.kind==='desk') continue;const g=geom(it), off=it.off||[];
-  g.seats.forEach((s,i)=>out.push({key:it.id+':'+i,it,i,n:g.seats.length,x:it.x+s.x,y:it.y+s.y,w:s.w,h:s.h,cx:it.x+s.x+s.w/2,cy:it.y+s.y+s.h/2,face:s.face,off:off.includes(i)}))}
+  g.seats.forEach((s,i)=>{const [cx,cy]=tiltPt(it,g,s.x+s.w/2,s.y+s.h/2), c=Math.SQRT1_2;
+   out.push({key:it.id+':'+i,it,i,n:g.seats.length,w:s.w,h:s.h,cx,cy,a:g.a,ux:g.a?(cx+cy)*c:cx,uy:g.a?(cy-cx)*c:cy,face:s.face,off:off.includes(i)})})}
  const ys=[...new Set(out.map(s=>Math.round(s.cy)))].sort((a,b)=>a-b), rk=new Map();let prev=-1e9,n=0;
  for(const y of ys){if(y-prev>40) n++;rk.set(y,n);prev=y}
  out.forEach(s=>s.rank=rk.get(Math.round(s.cy)));
  return out}
 function isSide(a,b){
  if(a.it===b.it&&a.it.kind==='round'){const d=Math.abs(a.i-b.i);return d===1||(a.n>2&&d===a.n-1)}
- if(a.face==='c'||b.face==='c') return false;
+ if(a.face==='c'||b.face==='c'||a.a!==b.a) return false;
  const v=a.face==='u'||a.face==='d';
- if(a.face!==b.face){if(a.it!==b.it) return false;return v?Math.abs(a.cx-b.cx)<10:Math.abs(a.cy-b.cy)<10}
- const lat=v?Math.abs(a.cx-b.cx):Math.abs(a.cy-b.cy), al=v?Math.abs(a.cy-b.cy):Math.abs(a.cx-b.cx);
+ if(a.face!==b.face){if(a.it!==b.it) return false;return v?Math.abs(a.ux-b.ux)<10:Math.abs(a.uy-b.uy)<10}
+ const lat=v?Math.abs(a.ux-b.ux):Math.abs(a.uy-b.uy), al=v?Math.abs(a.uy-b.uy):Math.abs(a.ux-b.ux);
  return al<25&&lat>1&&lat<=SW*1.35}
 function ctx(c,p){
  const r=room(p.roomId), seats=seatsOf(r), N=seats.length, idx=new Map(seats.map((s,i)=>[s.key,i]));
@@ -932,10 +940,12 @@ function renderRoom(el,r,o){
   const sd=fl?OPP[SIDE[q.wall]]:SIDE[q.wall];
   h+=`<div class="wall ${q.k} ${sd}${o.mode==='edit'?' op':''}${o.selOp===q.id?' sel':''}" data-op="${q.id}" style="${F(x,y,w,hh)};--dl:${Math.min(q.len,140)*k}px"><span>${q.k==='door'?'Porte':'Fenêtres'}</span></div>`}
  for(const it of r.items){const g=geom(it);if(o.crop&&it.kind==='desk') continue;
-  h+=`<div class="it ${it.kind}${o.sel===it.id?' sel':''}" data-id="${it.id}" style="${F(it.x-ox,it.y-oy,g.w,g.h)}">`;
+  let sx=kx, pos=F(it.x-ox,it.y-oy,g.w,g.h);
+  if(g.a){sx=Math.min((k+kx)/2,k*1.3);const cx=it.x-ox+g.w/2, cy=it.y-oy+g.h/2;pos=`left:${(fl?RW-cx:cx)*kx-g.iw*sx/2}px;top:${(fl?RH-cy:cy)*k-g.ih*sx/2}px;width:${g.iw*sx}px;height:${g.ih*sx}px;transform:rotate(45deg)`}
+  h+=`<div class="it ${it.kind}${g.a?' tilt':''}${o.sel===it.id?' sel':''}" data-id="${it.id}" style="${pos}">`;
   if(it.kind==='desk') h+='<span>Bureau</span>';
   if(it.kind==='round') h+=`<div class="disc" style="left:${(g.w-g.D)/2*kx}px;top:${(g.h-g.D)/2*k}px;width:${g.D*kx}px;height:${g.D*k}px"></div>`;
-  g.seats.forEach((s,i)=>{const key=it.id+':'+i, lx=fl?g.w-s.x-s.w:s.x, ly=fl?g.h-s.y-s.h:s.y, off=(it.off||[]).includes(i);
+  g.seats.forEach((s,i)=>{const key=it.id+':'+i, lx=fl?g.iw-s.x-s.w:s.x, ly=fl?g.ih-s.y-s.h:s.y, off=(it.off||[]).includes(i);
    let c='seat f-'+(fl?ff[s.face]:s.face)+(off?' off':''), inner='', ti='';
    if(off) inner='<span class="nm" title="Place condamnée">×</span>';
    else if(o.mode!=='edit'){const id=o.assign?.[key];
@@ -944,7 +954,7 @@ function renderRoom(el,r,o){
      inner=`<span class="tag${id.startsWith('aesh:')?' aesh':''}"><span class="nm">${esc(nm)}</span>${o.info?dots(o.occ?.get(id)):''}${lk&&o.mode==='plan'?LOCK:''}</span>`;
      if(o.mode==='plan') ti=' tabindex="0"'}
     else{c+=' empty';if(o.mode==='plan') ti=' tabindex="0"'}}
-   h+=`<div class="${c}" data-key="${key}"${ti} style="left:${lx*kx}px;top:${ly*k}px;width:${s.w*kx}px;height:${s.h*k}px">${inner}</div>`});
+   h+=`<div class="${c}" data-key="${key}"${ti} style="left:${lx*sx}px;top:${ly*(g.a?sx:k)}px;width:${s.w*sx}px;height:${s.h*(g.a?sx:k)}px">${inner}</div>`});
   h+='</div>'}
  el.innerHTML=h+'</div>';
  if(o.mode!=='edit') fitNames(el);
@@ -1718,11 +1728,11 @@ function renderSalles(){
  $('#rm-use').hidden=!plansElsewhere(r).length;
  $('#rm-def').disabled=r.id===S.defaultRoom;$('#rm-def').textContent=r.id===S.defaultRoom?'Salle par défaut':'En faire la salle par défaut';$('#rm-del').disabled=S.rooms.length<2;
  const it=r.items.find(i=>i.id===selItem), op=r.op.find(o=>o.id===selOp);
- $$('#it-rot,#it-minus,#it-plus,#it-dup,#it-del').forEach(b=>b.disabled=!it&&!op);
- if(it){$('#it-minus').disabled=it.kind==='desk';$('#it-plus').disabled=it.kind==='desk';$('#it-rot').disabled=it.kind==='round'}
- if(op){$('#it-rot').disabled=true;$('#it-minus').disabled=op.len<=40;$('#it-plus').disabled=op.len>=wallLen(r,op)}
+ $$('#it-rot,#it-rot45,#it-minus,#it-plus,#it-dup,#it-del').forEach(b=>b.disabled=!it&&!op);
+ if(it){$('#it-minus').disabled=it.kind==='desk';$('#it-plus').disabled=it.kind==='desk';$('#it-rot').disabled=$('#it-rot45').disabled=it.kind==='round'}
+ if(op){$('#it-rot').disabled=$('#it-rot45').disabled=true;$('#it-minus').disabled=op.len<=40;$('#it-plus').disabled=op.len>=wallLen(r,op)}
  $('#it-minus').textContent=op?'Plus étroite':'− 1 place';$('#it-plus').textContent=op?'Plus large':'+ 1 place';
- $('#rm-selt').textContent=op?`${op.k==='door'?'Porte':'Fenêtres'} (${op.len} cm)`:it?({table:`Table de ${it.n} place${it.n>1?'s':''}`,block:`Îlot de ${it.n}`,round:`Table ronde de ${it.n}`,desk:'Bureau'})[it.kind]:'Clique une table, une fenêtre ou une porte pour la modifier';
+ $('#rm-selt').textContent=op?`${op.k==='door'?'Porte':'Fenêtres'} (${op.len} cm)`:it?({table:`Table de ${it.n} place${it.n>1?'s':''}`,block:`Îlot de ${it.n}`,round:`Table ronde de ${it.n}`,desk:'Bureau'})[it.kind]+((it.rot||0)%90===45?' (en biais)':''):'Clique une table, une fenêtre ou une porte pour la modifier';
  drawRoomStage(r)}
 function drawRoomStage(r){const st=$('#rm-stage');setSeg($('#rm-flip'),S.ui.flip);
  $('#rm-sens').textContent=S.ui.flip?'Vue prof : la salle est vue depuis ton bureau (tableau en bas), dans le même sens que ton plan.':'Vue élèves : la salle est vue depuis le fond (tableau en haut), dans le même sens que ton plan.';
@@ -1748,9 +1758,12 @@ $$('[data-new]').forEach(b=>b.onclick=()=>{
  const r=curRoom(), [kind,n]=b.dataset.new.split(':'), it={id:uid(),kind,x:0,y:0,n:+n||0,rot:0,off:[]};if(kind==='desk'){it.w=160;it.h=70}
  const g=geom(it);it.x=Math.round((r.w-g.w)/20)*10;it.y=Math.round((r.h-g.h)/20)*10;snap();r.items.push(it);selItem=it.id;save();renderSalles()});
 function itemOp(op){
- if(selOp){if(op!=='rot') opOp(op);return}
+ if(selOp){if(op!=='rot'&&op!=='rot45') opOp(op);return}
  const r=curRoom(), it=r.items.find(i=>i.id===selItem);if(!it) return;snap();const g0=geom(it);
- if(op==='rot'){if(it.kind==='desk'){[it.w,it.h]=[it.h,it.w]}else if(it.kind==='block') it.rot=it.rot?0:90;else if(it.kind==='table') it.rot=(it.rot+90)%360;
+ if(op==='rot'||op==='rot45'){const d=op==='rot'?90:45, a=it.rot||0;
+  // Bureau : largeur et profondeur échangées à chaque quart de tour ; îlot : symétrique, un demi-tour le ramène au départ.
+  if(it.kind==='desk'){const b=a%90+d;if(b>=90)[it.w,it.h]=[it.h,it.w];it.rot=b%90}
+  else if(it.kind==='block') it.rot=(a+d)%180;else if(it.kind==='table') it.rot=(a+d)%360;
   const g=geom(it);it.x=Math.round(it.x+(g0.w-g.w)/2);it.y=Math.round(it.y+(g0.h-g.h)/2)}
  else if(op==='minus'||op==='plus'){const d=op==='plus'?1:-1;
   if(it.kind==='table') it.n=clamp(it.n+d,1,8);else if(it.kind==='block') it.n=clamp(it.n+2*d,2,12);else if(it.kind==='round') it.n=clamp(it.n+d,3,10);
@@ -1759,7 +1772,7 @@ function itemOp(op){
  else if(op==='del'){r.items=r.items.filter(i=>i!==it);selItem=null}
  const g=geom(it);it.x=clamp(it.x,0,Math.max(0,r.w-g.w));it.y=clamp(it.y,0,Math.max(0,r.h-g.h));
  save();renderSalles()}
-$('#it-rot').onclick=()=>itemOp('rot');$('#it-minus').onclick=()=>itemOp('minus');$('#it-plus').onclick=()=>itemOp('plus');$('#it-dup').onclick=()=>itemOp('dup');$('#it-del').onclick=()=>itemOp('del');
+$('#it-rot').onclick=()=>itemOp('rot');$('#it-rot45').onclick=()=>itemOp('rot45');$('#it-minus').onclick=()=>itemOp('minus');$('#it-plus').onclick=()=>itemOp('plus');$('#it-dup').onclick=()=>itemOp('dup');$('#it-del').onclick=()=>itemOp('del');
 let mv=null;
 let om=null;
 $('#rm-stage').addEventListener('pointerdown',e=>{
@@ -1795,7 +1808,8 @@ addEventListener('pointermove',e=>{
  const rm=mv.el.closest('.room');rm.querySelectorAll('.guide').forEach(n=>n.remove());
  const guide=(ax,t)=>{const n=document.createElement('i');n.className='guide '+ax;const px=(S.ui.flip?(ax==='v'?R.w:R.h)-t:t)*mv.k;n.style[ax==='v'?'left':'top']=px+'px';rm.appendChild(n)};
  if(sx.line!=null&&mv.it.x===Math.round(sx.v)) guide('v',sx.line);if(sy.line!=null&&mv.it.y===Math.round(sy.v)) guide('h',sy.line);
- mv.el.style.left=(S.ui.flip?mv.r.w-mv.it.x-g.w:mv.it.x)*mv.k+'px';mv.el.style.top=(S.ui.flip?mv.r.h-mv.it.y-g.h:mv.it.y)*mv.k+'px'});
+ const bx=mv.it.x+g.ix, by=mv.it.y+g.iy;
+ mv.el.style.left=(S.ui.flip?mv.r.w-bx-g.iw:bx)*mv.k+'px';mv.el.style.top=(S.ui.flip?mv.r.h-by-g.ih:by)*mv.k+'px'});
 addEventListener('pointerup',()=>{
  if(om){om=null;save();renderSalles();return}
  if(!mv) return;const m=mv;mv=null;
@@ -1971,7 +1985,7 @@ addEventListener('keydown',e=>{
   const r=curRoom(), it=r.items.find(i=>i.id===selItem);if(!it) return;const g=geom(it);
   const mvk={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
   if(mvk){e.preventDefault();snap();const sg=S.ui.flip?-1:1;it.x=clamp(it.x+sg*mvk[0],0,r.w-g.w);it.y=clamp(it.y+sg*mvk[1],0,r.h-g.h);save();renderSalles()}
-  else if(e.key==='r'||e.key==='R') itemOp('rot');
+  else if(e.key==='r'||e.key==='R') itemOp(e.shiftKey?'rot45':'rot');
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();itemOp('del')}}
  if(cur==='plan'&&e.key==='Escape'&&pick){pick=null;renderPlan()}});
 let rsT=0;
