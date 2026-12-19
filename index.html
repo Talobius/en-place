@@ -731,7 +731,7 @@ function pushHost(txt,keep){
  if(!HOST) return;
  fetch('/api/data/en-place',{method:'PUT',headers:{'Content-Type':'application/json','X-Applis-Pro':'1'},body:txt,keepalive:!!keep&&txt.length<60000})
   .then(r=>{if(!r.ok) throw 0;if(NU?.connecte){clearTimeout(pushHost.n);pushHost.n=setTimeout(nuRefresh,10500)}if(hostWarned){hostWarned=false;toast('Enregistrement dans le dossier d\'En place ! rétabli.')}})
-  .catch(()=>{if(!hostWarned&&!keep){hostWarned=true;toast('Applis Pro est fermé : tes changements restent dans ce navigateur. Rouvre Applis Pro pour les enregistrer dans le dossier d\'En place !.')}})}
+  .catch(()=>{if(!hostWarned&&!keep){hostWarned=true;toast('En place.exe (ou Applis Pro) est fermé : tes changements restent dans ce navigateur. Relance-le pour les enregistrer dans le dossier d\'En place !.')}})}
 function writeNow(keep){
  saveT=0;S._t=Date.now();const t=JSON.stringify(S);
  try{localStorage.setItem(KEY,t);if(HOST) localStorage.setItem(KEY+'-src',HOST.donnees);saveUndo()}catch(e){if(!storeWarned&&!HOST){storeWarned=true;toast('Ce navigateur ne garde pas les données : pense à télécharger une sauvegarde.')}}
