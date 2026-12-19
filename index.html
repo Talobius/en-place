@@ -178,9 +178,13 @@ main.full{padding:0;max-width:none}
 .disc{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f5e6cb,#e6cb9f);border:1px solid #d3b27f;box-shadow:0 calc(var(--k)*3px) calc(var(--k)*6px) rgba(110,75,30,.18)}
 .it.desk{background:linear-gradient(180deg,#e9d0a6,#d9b985);border:1px solid #c29a62;border-radius:calc(var(--k)*6px);display:grid;place-items:center;
  font:600 calc(var(--k)*11px) var(--fh);color:#6b4a24;letter-spacing:.06em;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 calc(var(--k)*3px) calc(var(--k)*7px) rgba(110,75,30,.2)}
-.it.desk::after{content:'';position:absolute;left:50%;top:calc(var(--k)*-15px);width:calc(var(--k)*34px);height:calc(var(--k)*12px);transform:translateX(-50%);
- background:#7b8796;border-radius:calc(var(--k)*6px) calc(var(--k)*6px) calc(var(--k)*3px) calc(var(--k)*3px);box-shadow:inset 0 calc(var(--k)*3px) 0 rgba(0,0,0,.18)}
-.flip .it.desk::after{top:auto;bottom:calc(var(--k)*-15px);border-radius:calc(var(--k)*3px) calc(var(--k)*3px) calc(var(--k)*6px) calc(var(--k)*6px);box-shadow:inset 0 calc(var(--k)*-3px) 0 rgba(0,0,0,.18)}
+.it.desk::after{content:'';position:absolute;background:#7b8796}
+.it.desk.ch-t::after,.it.desk.ch-b::after{left:50%;width:calc(var(--k)*34px);height:calc(var(--k)*12px);transform:translateX(-50%)}
+.it.desk.ch-l::after,.it.desk.ch-r::after{top:50%;width:calc(var(--k)*12px);height:calc(var(--k)*34px);transform:translateY(-50%)}
+.it.desk.ch-t::after{top:calc(var(--k)*-15px);border-radius:calc(var(--k)*6px) calc(var(--k)*6px) calc(var(--k)*3px) calc(var(--k)*3px);box-shadow:inset 0 calc(var(--k)*3px) 0 rgba(0,0,0,.18)}
+.it.desk.ch-b::after{bottom:calc(var(--k)*-15px);border-radius:calc(var(--k)*3px) calc(var(--k)*3px) calc(var(--k)*6px) calc(var(--k)*6px);box-shadow:inset 0 calc(var(--k)*-3px) 0 rgba(0,0,0,.18)}
+.it.desk.ch-r::after{right:calc(var(--k)*-15px);border-radius:calc(var(--k)*3px) calc(var(--k)*6px) calc(var(--k)*6px) calc(var(--k)*3px);box-shadow:inset calc(var(--k)*-3px) 0 0 rgba(0,0,0,.18)}
+.it.desk.ch-l::after{left:calc(var(--k)*-15px);border-radius:calc(var(--k)*6px) calc(var(--k)*3px) calc(var(--k)*3px) calc(var(--k)*6px);box-shadow:inset calc(var(--k)*3px) 0 0 rgba(0,0,0,.18)}
 .seat{position:absolute;display:grid;padding:calc(var(--k)*3.5px)}
 /* chaises, couleur de la classe, avec le dossier */
 .seat::after{content:'';position:absolute;background:var(--chair)}
@@ -215,6 +219,9 @@ main.full{padding:0;max-width:none}
 .adp{font:800 calc(var(--k,1.25)*8.5px)/1.25 var(--fh);font-style:normal;letter-spacing:0;padding:0 calc(var(--k,1.25)*3px);border-radius:calc(var(--k,1.25)*3px);background:#dbe7ff;color:#1d4ed8;align-self:center}
 .adt{font:800 11.5px/1.3 var(--fh);letter-spacing:0;padding:1px 6px;border-radius:6px;background:#dbe7ff;color:#1d4ed8}
 .adp.med,.adt.med{background:#fde0e0;color:#b91c1c}
+/* sur les chevalets, les sigles suivent la taille de la rangée d'icônes (qui rapetisse s'il y en a beaucoup) */
+.ics .adp{font-size:.65em;padding:0 .23em;border-radius:.23em}
+.ics.wrap{flex-wrap:wrap;white-space:normal;row-gap:1px}
 .adb{min-height:34px;min-width:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:3px;background:#fff;box-shadow:none;color:var(--mut);font-weight:700;white-space:nowrap}
 .adb:not(.on){opacity:.6}.adb:not(.on):hover{opacity:1}
 .adl{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;color:var(--ink)}
@@ -340,7 +347,7 @@ main.full{padding:0;max-width:none}
 @container (max-height:210px){.tm-ctl button:not(.tm-go){display:none}}
 .sgw{height:100%;display:flex;flex-direction:column}
 .sg{flex:1;min-height:0;width:100%;border:0;border-radius:0;background:var(--c);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5cqw;padding:3cqh 6cqw;text-align:left;cursor:pointer}
-.sg:hover{border:0}
+.sg:hover{border:0;background:var(--c)}
 .sg-ic svg{width:min(42cqh,26cqw);height:auto;display:block}
 .sg-t b{display:block;font:900 min(17cqh,12cqw)/1.02 var(--fh);letter-spacing:-.01em}
 .sg-t span{display:block;font-size:min(7.5cqh,5.2cqw);font-weight:700;opacity:.95;margin-top:2cqh;line-height:1.2}
@@ -427,6 +434,21 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #bfdbfe;border-top-color:#2563eb;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
 @keyframes spin{to{transform:rotate(360deg)}}
 #print{display:none;color-scheme:light}
+/* Impression en noir et blanc : fond blanc, traits noirs, ni dégradé, ni ombre, ni couleur de classe */
+#print.bw h1,#print.bw p{color:#000!important}
+#print.bw .room{background:#fff!important;box-shadow:0 0 0 1.5px #000!important}
+#print.bw .room *,#print.bw .room *::before,#print.bw .room *::after{box-shadow:none!important;text-shadow:none!important}
+#print.bw .wall.brd{background:#000!important;border-color:#000!important}
+#print.bw .wall.brd span{color:#fff!important}
+#print.bw .wall.brd::after{display:none}
+#print.bw .wall.win{background:#fff!important;outline:1.5px solid #000}
+#print.bw .wall.door{background:#fff!important;outline:1.5px dashed #000}
+#print.bw .it.table,#print.bw .it.block,#print.bw .disc,#print.bw .it.desk{background:#fff!important;border:1.5px solid #000!important;color:#000!important}
+#print.bw .seat::after,#print.bw .it.desk::after{background:#fff!important;border:1.5px solid #000;box-sizing:border-box}
+#print.bw .tag{background:#fff!important;border:1px solid #000!important;color:#000!important}
+#print.bw .tag.aesh{font-style:italic}
+#print.bw .seat.off{background:repeating-linear-gradient(45deg,transparent 0 5px,#999 5px 6px)!important}
+#print.bw .seat.off .nm{color:#000!important}
 /* Tablette : l'en-tête tient sur 2 lignes (logo, classe, boutons / onglets). */
 @media(max-width:1000px){
  .top{gap:8px 12px;padding:8px 14px}.top .tr{margin-left:auto}.top .tabs{order:5;flex-basis:100%;justify-content:center}
@@ -454,6 +476,7 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
  @page{size:A4 landscape;margin:9mm}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#rm-selt.fix{display:inline-block;width:9.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -775,7 +798,8 @@ function norm(d){
  if(!s.board||!Array.isArray(s.board.widgets)) s.board=defBoard();
  s.rooms=(Array.isArray(s.rooms)?s.rooms:[]).map(r=>({id:r.id||uid(),name:r.name||'Salle',w:+r.w||820,h:+r.h||720,
   op:Array.isArray(r.op)?r.op.filter(o=>o&&['l','r','t','b'].includes(o.wall)).map(o=>({id:o.id||uid(),k:o.k==='door'?'door':'win',wall:o.wall,p:+o.p||0,len:+o.len||90})):opsFrom(r.win||'left',r.door||'avd',+r.h||720),
-  items:(r.items||[]).map(it=>{const o={id:it.id||uid(),kind:it.kind||'table',x:+it.x||0,y:+it.y||0,n:+it.n||0,rot:((Math.round((+it.rot||0)/45)*45)%360+360)%360,off:Array.isArray(it.off)?it.off:[]};if(o.kind==='desk'){o.w=+it.w||160;o.h=+it.h||70}else if(!o.n)o.n=2;return o})}));
+  items:(r.items||[]).map(it=>{const o={id:it.id||uid(),kind:it.kind||'table',x:+it.x||0,y:+it.y||0,n:+it.n||0,rot:((Math.round((+it.rot||0)/45)*45)%360+360)%360,off:Array.isArray(it.off)?it.off:[]};if(o.kind==='desk'){o.w=+it.w||160;o.h=+it.h||70;const q=(o.rot-o.rot%90)/90;
+   if((o.h>o.w)!==(q%2===1)) o.rot=o.rot%90+90*(o.h>o.w?(o.x+o.w/2>(+r.w||820)/2?1:3):0)}else if(!o.n)o.n=2;return o})}));
  s.rooms.forEach(r=>r.op.forEach(o=>opFit(r,o)));
  if(!s.rooms.length) s.rooms=[mkRoom('mine','Ma salle')];
  if(!s.rooms.some(r=>r.id===s.defaultRoom)) s.defaultRoom=s.rooms[0].id;
@@ -942,7 +966,8 @@ function renderRoom(el,r,o){
  for(const it of r.items){const g=geom(it);if(o.crop&&it.kind==='desk') continue;
   let sx=kx, pos=F(it.x-ox,it.y-oy,g.w,g.h);
   if(g.a){sx=Math.min((k+kx)/2,k*1.3);const cx=it.x-ox+g.w/2, cy=it.y-oy+g.h/2;pos=`left:${(fl?RW-cx:cx)*kx-g.iw*sx/2}px;top:${(fl?RH-cy:cy)*k-g.ih*sx/2}px;width:${g.iw*sx}px;height:${g.ih*sx}px;transform:rotate(45deg)`}
-  h+=`<div class="it ${it.kind}${g.a?' tilt':''}${o.sel===it.id?' sel':''}" data-id="${it.id}" style="${pos}">`;
+  const chq=(((it.rot||0)-(it.rot||0)%90)/90+(fl?2:0))%4;
+  h+=`<div class="it ${it.kind}${it.kind==='desk'?' ch-'+'trbl'[chq]:''}${g.a?' tilt':''}${o.sel===it.id?' sel':''}" data-id="${it.id}" style="${pos}">`;
   if(it.kind==='desk') h+='<span>Bureau</span>';
   if(it.kind==='round') h+=`<div class="disc" style="left:${(g.w-g.D)/2*kx}px;top:${(g.h-g.D)/2*k}px;width:${g.D*kx}px;height:${g.D*k}px"></div>`;
   g.seats.forEach((s,i)=>{const key=it.id+':'+i, lx=fl?g.iw-s.x-s.w:s.x, ly=fl?g.ih-s.y-s.h:s.y, off=(it.off||[]).includes(i);
@@ -967,6 +992,11 @@ function dots(st){
  return d.length?`<span class="ics">${d.join('')}</span>`:''}
 function fitNames(root){
  for(const t of root.querySelectorAll('.tag')){const n=t.querySelector('.nm');if(!n||!t.clientWidth) continue;
+  // Trop d'icônes pour la largeur du chevalet : elles rapetissent un peu, puis passent sur 2 lignes.
+  const ic=t.querySelector('.ics'), room=t.clientWidth-4;
+  if(ic&&ic.scrollWidth>room){let f=parseFloat(getComputedStyle(ic).fontSize);const f0=f;
+   while(ic.scrollWidth>room&&f>f0*.72){f-=.5;ic.style.fontSize=f+'px'}
+   if(ic.scrollWidth>room){ic.classList.add('wrap');ic.style.maxWidth=room+'px'}}
   let fs=parseFloat(getComputedStyle(n).fontSize), g=0;
   while((n.scrollWidth>t.clientWidth-3||t.scrollHeight>t.clientHeight+1)&&fs>6.5&&g++<24){fs-=1;n.style.fontSize=fs+'px'}}}
 
@@ -1146,9 +1176,11 @@ function printDlg(all){if(all&&!cls()) all=false;
  <fieldset><legend>Quoi</legend><label class="ck"><input type="radio" name="w" value="one"${all?'':' checked'}> Ce plan (${esc(cls()?.name||'')})</label><label class="ck"><input type="radio" name="w" value="all"${all?' checked':''}> Toutes mes classes : une page par classe, avec le plan affiché de chacune</label></fieldset>
  <fieldset><legend>Sens du plan</legend><label class="ck"><input type="radio" name="v" value="desk" checked> Vue prof : comme tu vois la classe depuis ton bureau (tableau en bas)</label><label class="ck"><input type="radio" name="v" value="st"> Vue élèves : tableau en haut</label><label class="ck"><input type="radio" name="v" value="both"> Les deux (2 pages)</label></fieldset>
  <label class="ck"><input type="checkbox" name="nf"> Prénom et nom complets</label>
+ <label class="ck"><input type="checkbox" name="bw"${S.ui.bw?' checked':''}> Noir et blanc : fond blanc et traits noirs, pour une imprimante sans couleur ou une photocopie</label>
  <div class="row end"><button type="button" data-close>Annuler</button><button class="pri">Imprimer</button></div></form>`);
- $('#pr-f').onsubmit=e=>{e.preventDefault();const f=e.target, v=f.v.value, nf=f.nf.checked, w=f.w.value;closeDlg();doPrint(v,nf,w==='all')}}
-function doPrint(v,nf,all){
+ $('#pr-f').onsubmit=e=>{e.preventDefault();const f=e.target, v=f.v.value, nf=f.nf.checked, w=f.w.value;
+  if(!!S.ui.bw!==f.bw.checked){S.ui.bw=f.bw.checked;save()}closeDlg();doPrint(v,nf,w==='all',f.bw.checked)}}
+function doPrint(v,nf,all,bw){
  const area=$('#print'), d=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
  // Toutes les classes : le plan affiché de chacune, s'il a des élèves placés (la classe d'exemple seulement si elle est seule).
  let L=all?S.classes.filter(c=>!c.sample||S.classes.length===1).map(c=>({c,p:plan(c)})):[{c:cls(),p:plan()}];
@@ -1156,6 +1188,7 @@ function doPrint(v,nf,all){
  if(!L.length){toast('Aucun plan avec des élèves placés à imprimer');return}
  const views=v==='both'?[true,false]:[v==='desk'], pages=L.flatMap(x=>views.map(fl=>({...x,fl,r:room(x.p.roomId)})));
  area.innerHTML=pages.map((g,i)=>`<div style="--cc:${g.c.col};${i?'break-before:page;':''}"><h1>${esc(g.c.name)} — ${esc(g.p.name)}</h1><p>${esc(g.r.name)} · ${g.fl?'vue prof, depuis le bureau (tableau en bas)':'vue élèves (tableau en haut)'} · ${d}</p><div class="ps"></div></div>`).join('');
+ area.classList.toggle('bw',!!bw);
  area.style.cssText='display:block;position:absolute;left:-12000px;top:0;width:1040px;background:#fff;color:#000';
  $$('.ps',area).forEach((el,i)=>{const g=pages[i];renderRoom(el,g.r,{mode:'show',flip:g.fl,assign:g.p.assign,names:namer(g.c,nf?'full':S.ui.names),info:false,crop:true,width:1000,maxH:600,maxK:3})});
  if(skip.length) toast(`Pas imprimé${skip.length>1?'s':''}, aucun élève placé : ${skip.join(', ')}`);
@@ -1732,7 +1765,7 @@ function renderSalles(){
  if(it){$('#it-minus').disabled=it.kind==='desk';$('#it-plus').disabled=it.kind==='desk';$('#it-rot').disabled=$('#it-rot45').disabled=it.kind==='round'}
  if(op){$('#it-rot').disabled=$('#it-rot45').disabled=true;$('#it-minus').disabled=op.len<=40;$('#it-plus').disabled=op.len>=wallLen(r,op)}
  $('#it-minus').textContent=op?'Plus étroite':'− 1 place';$('#it-plus').textContent=op?'Plus large':'+ 1 place';
- $('#rm-selt').textContent=op?`${op.k==='door'?'Porte':'Fenêtres'} (${op.len} cm)`:it?({table:`Table de ${it.n} place${it.n>1?'s':''}`,block:`Îlot de ${it.n}`,round:`Table ronde de ${it.n}`,desk:'Bureau'})[it.kind]+((it.rot||0)%90===45?' (en biais)':''):'Clique une table, une fenêtre ou une porte pour la modifier';
+ $('#rm-selt').classList.toggle('fix',!!(it||op));$('#rm-selt').textContent=op?`${op.k==='door'?'Porte':'Fenêtres'} (${op.len} cm)`:it?({table:`Table de ${it.n} place${it.n>1?'s':''}`,block:`Îlot de ${it.n}`,round:`Table ronde de ${it.n}`,desk:'Bureau'})[it.kind]:'Clique une table, une fenêtre ou une porte pour la modifier';
  drawRoomStage(r)}
 function drawRoomStage(r){const st=$('#rm-stage');setSeg($('#rm-flip'),S.ui.flip);
  $('#rm-sens').textContent=S.ui.flip?'Vue prof : la salle est vue depuis ton bureau (tableau en bas), dans le même sens que ton plan.':'Vue élèves : la salle est vue depuis le fond (tableau en haut), dans le même sens que ton plan.';
@@ -1762,7 +1795,7 @@ function itemOp(op){
  const r=curRoom(), it=r.items.find(i=>i.id===selItem);if(!it) return;snap();const g0=geom(it);
  if(op==='rot'||op==='rot45'){const d=op==='rot'?90:45, a=it.rot||0;
   // Bureau : largeur et profondeur échangées à chaque quart de tour ; îlot : symétrique, un demi-tour le ramène au départ.
-  if(it.kind==='desk'){const b=a%90+d;if(b>=90)[it.w,it.h]=[it.h,it.w];it.rot=b%90}
+  if(it.kind==='desk'){if(a%90+d>=90)[it.w,it.h]=[it.h,it.w];it.rot=(a+d)%360}
   else if(it.kind==='block') it.rot=(a+d)%180;else if(it.kind==='table') it.rot=(a+d)%360;
   const g=geom(it);it.x=Math.round(it.x+(g0.w-g.w)/2);it.y=Math.round(it.y+(g0.h-g.h)/2)}
  else if(op==='minus'||op==='plus'){const d=op==='plus'?1:-1;
