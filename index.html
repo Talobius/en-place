@@ -725,13 +725,13 @@ let saveT=0, storeWarned=false;
 let HOST=null, hostWarned=false;
 async function hostInit(){
  if(!/^https?:$/.test(location.protocol)||!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return null;
- try{const i=await (await fetch('/api/info',{cache:'no-store'})).json();if(i?.app!=='applis-pro') return null;HOST=i;
+ try{const i=await (await fetch('/api/info?app=en-place',{cache:'no-store'})).json();if(i?.app!=='applis-pro') return null;HOST=i;
   const r=await fetch('/api/data/en-place',{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
 function pushHost(txt,keep){
  if(!HOST) return;
  fetch('/api/data/en-place',{method:'PUT',headers:{'Content-Type':'application/json','X-Applis-Pro':'1'},body:txt,keepalive:!!keep&&txt.length<60000})
-  .then(r=>{if(!r.ok) throw 0;if(NU?.connecte){clearTimeout(pushHost.n);pushHost.n=setTimeout(nuRefresh,10500)}if(hostWarned){hostWarned=false;toast('Enregistrement dans le dossier Applis Pro rétabli.')}})
-  .catch(()=>{if(!hostWarned&&!keep){hostWarned=true;toast('Applis Pro est fermé : tes changements restent dans ce navigateur. Rouvre Applis Pro pour les enregistrer dans son dossier.')}})}
+  .then(r=>{if(!r.ok) throw 0;if(NU?.connecte){clearTimeout(pushHost.n);pushHost.n=setTimeout(nuRefresh,10500)}if(hostWarned){hostWarned=false;toast('Enregistrement dans le dossier d\'En place ! rétabli.')}})
+  .catch(()=>{if(!hostWarned&&!keep){hostWarned=true;toast('Applis Pro est fermé : tes changements restent dans ce navigateur. Rouvre Applis Pro pour les enregistrer dans le dossier d\'En place !.')}})}
 function writeNow(keep){
  saveT=0;S._t=Date.now();const t=JSON.stringify(S);
  try{localStorage.setItem(KEY,t);if(HOST) localStorage.setItem(KEY+'-src',HOST.donnees);saveUndo()}catch(e){if(!storeWarned&&!HOST){storeWarned=true;toast('Ce navigateur ne garde pas les données : pense à télécharger une sauvegarde.')}}
@@ -1935,7 +1935,7 @@ async function nuBoot(){
 $('#bk').onclick=()=>{
  openDlg(`<div class="dl"><h2>Sauvegarde</h2>
  <section class="nub"><h3>☁️ Mon Nuage <span class="mut" style="font-weight:500;font-size:14px">apps.education.fr</span></h3><div id="nu-box" class="nubx">${nuHtml()}</div></section>
- <h3 style="margin-top:4px">Sur cet ordinateur</h3>${HOST?`<p>Tout est enregistré automatiquement dans le dossier d'Applis Pro${HOST.cle?' (sur ta clé USB)':''} : <b>${esc(HOST.donnees)}</b>. Une copie par jour est gardée dans « sauvegardes ».</p>`:`<p>Tout est enregistré automatiquement dans ce navigateur, sur cet ordinateur : rien ne part sur Internet. Pour retrouver tes classes sur un autre poste, ou par sécurité, enregistre tes données dans un fichier de temps en temps (juste en dessous).</p>`}
+ <h3 style="margin-top:4px">Sur cet ordinateur</h3>${HOST?`<p>Tout est enregistré automatiquement dans le dossier d'En place !${HOST.cle?' (sur ta clé USB)':''} : <b>${esc(HOST.donnees)}</b>. Une copie par jour est gardée dans « sauvegardes ».</p>`:`<p>Tout est enregistré automatiquement dans ce navigateur, sur cet ordinateur : rien ne part sur Internet. Pour retrouver tes classes sur un autre poste, ou par sécurité, enregistre tes données dans un fichier de temps en temps (juste en dessous).</p>`}
  <h3 style="margin-top:8px">📦 Emporter mes données ailleurs</h3>
  <p style="margin:0">Pour passer de ta clé USB à ton PC (ou à la version en ligne), dans un sens comme dans l'autre :</p>
  <ol class="how" style="margin:0"><li>Ici : <b>Enregistrer mes données</b>, et choisis ta clé USB (ou ton PC).</li><li>De l'autre côté : <b>Importer</b> ce fichier. Avant de remplacer quoi que ce soit, En place ! te montre lequel est le plus récent.</li></ol>

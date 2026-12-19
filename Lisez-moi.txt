@@ -1,0 +1,24 @@
+EN PLACE !
+==========
+
+Plan de classe, tirage au sort, écran de projection et minuteur.
+
+Lancer
+------
+Avec le lanceur « Applis Pro » (dossier voisin « Applis Pro ») : double-clic
+sur « Applis Pro.exe », puis clic sur En place !. Tes données sont alors
+enregistrées ici, dans le dossier « donnees » (une copie par jour dans
+« donnees\sauvegardes », les 30 dernières).
+
+Sans le lanceur : double-clic sur « index.html ». L'appli marche pareil, mais
+les données restent dans ce navigateur, sur cet ordinateur.
+
+Sur une clé USB
+---------------
+Copie côte à côte sur la clé les dossiers « Applis Pro » et « En place ».
+Pour passer tes données de la clé au PC (ou l'inverse) : dans l'appli,
+Sauvegarde > Enregistrer mes données dans un fichier, puis de l'autre côté
+Sauvegarde > Importer un fichier. L'appli te montre lequel est le plus récent.
+
+Le fichier « applis-pro.json » permet au lanceur de reconnaître l'appli :
+ne le supprime pas.
