@@ -858,7 +858,7 @@ async function hostInit(){
   const r=await fetch('/api/data/en-place',{cache:'no-store'});if(r.status===404)return null;
   if(!r.ok)throw Error('lecture');
   const data=await r.json();
-  if(!Array.isArray(data?.classes)||!Array.isArray(data?.rooms))throw Error('format');
+  if(!validBackup(data))throw Error('format');
   return data
  }catch(e){if(HOST)throw e;return null}}
 let diskRevision=0;
@@ -1412,23 +1412,39 @@ function renderRules(){
  const c=cls();if(!c) return;const R=rulesOf(c);
  $('#rules').innerHTML=RULES.map(([k,t])=>`<div class="rul"><span>${t}</span><select data-k="${k}" aria-label="${esc(t)}">${LVL.map((l,i)=>`<option value="${i}"${R[k]===i?' selected':''}>${l}</option>`).join('')}</select></div>`).join('');
  $('#rl-cl').textContent=c.name;$('#rl-all').hidden=S.classes.length<2}
+// Une seule annulation par saisie, même quand la page est fermée avant la perte de focus.
+let editField=null;
+function beginTextEdit(t){
+ if(editField!==t){snap();editField=t}}
+document.addEventListener('focusout',e=>{if(editField===e.target)editField=null});
+$('#st-body').addEventListener('input',e=>{
+ const t=e.target;if(!t.matches('.nmf input,textarea.n'))return;
+ const c=cls(),s=c?.students.find(s=>s.id===t.closest('tr').dataset.id);if(!s)return;
+ beginTextEdit(t);
+ if(t.matches('.n'))s.note=t.value;
+ else{
+  const k=t.matches('.f')?'first':t.matches('.l')?'last':'nick';
+  s[k]=t.value.trim();resetWheel()}
+ c.sample=false;save()});
 $('#st-body').addEventListener('change',e=>{
  const tr=e.target.closest('tr[data-id]');if(!tr) return;const c=cls(), s=c.students.find(x=>x.id===tr.dataset.id);if(!s) return;const t=e.target;
+ if(t.matches('.nmf input,textarea.n')){if(!t.matches('.n'))renderPairs();return}
  snap();
- if(t.classList.contains('f')) s.first=t.value.trim();
- else if(t.classList.contains('l')) s.last=t.value.trim();
- else if(t.classList.contains('u')) s.nick=t.value.trim();
- else if(t.classList.contains('g')) s.g=t.value;
+
+
+
+ if(t.classList.contains('g')) s.g=t.value;
  else if(t.classList.contains('r')) s.rank=t.value;
  else if(t.classList.contains('a')) s.alone=t.checked;
  else if(t.classList.contains('h')){s.aesh=t.checked;if(!s.aesh) c.plans.forEach(p=>{for(const [k,v] of Object.entries(p.assign)) if(v==='aesh:'+s.id) delete p.assign[k]})}
- else if(t.classList.contains('n')) s.note=t.value;
- c.sample=false;save();if(t.classList.contains('f')||t.classList.contains('l')||t.classList.contains('u')) renderPairs()});
+
+ c.sample=false;save()});
 $('#st-body').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b) return;const tr=b.closest('tr[data-id]'), c=cls(), s=c.students.find(x=>x.id===tr.dataset.id);if(!s) return;
  if(b.classList.contains('tg')){snap();const k=b.dataset.t;s.tags=s.tags.includes(k)?s.tags.filter(x=>x!==k):[...s.tags,k];b.setAttribute('aria-pressed',s.tags.includes(k));save()}
  else if(b.classList.contains('adb')) adDlg(s);
  else if(b.classList.contains('x')){snap();c.students=c.students.filter(x=>x!==s);c.abs.ids=absIds(c).filter(id=>id!==s.id);c.out=c.out.filter(id=>id!==s.id);c.pairs=c.pairs.filter(p=>p.a!==s.id&&p.b!==s.id);
+  resetWheel();
   c.plans.forEach(p=>{for(const [k,v] of Object.entries(p.assign)) if(v===s.id||v==='aesh:'+s.id) delete p.assign[k]});
   save();renderEleves();toast(`${full(s)} retiré(e) de la classe`,'Annuler',undo)}});
 $('#pairs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b) return;snap();cls().pairs.splice(+b.dataset.i,1);save();renderPairs()});
@@ -1440,7 +1456,7 @@ $('#rl-all').onclick=async()=>{const c=cls();if(!c) return;const o=S.classes.fil
  if(!await ask(`Donner les règles de « ${c.name} » à ${o.length>1?'tes '+o.length+' autres classes':'« '+o[0].name+' »'} ? Leurs élèves ne bougent pas tant que tu ne relances pas un placement.`,'Appliquer')) return;
  snap();o.forEach(x=>x.rules={...rulesOf(c)});S.rules={...c.rules};save();toast(`Règles appliquées à toutes tes classes`,'Annuler',undo)};
 $('#rl-rst').onclick=()=>{const c=cls();if(!c) return;snap();c.rules={...R0};S.rules={...R0};save();renderRules();toast(`Règles de départ remises pour « ${c.name} »`,'Annuler',undo)};
-$('#cl-name').onchange=e=>{const c=cls();snap();c.name=e.target.value.trim()||'Classe';save();renderHeader();$('#rl-cl').textContent=c.name};
+$('#cl-name').oninput=e=>{const c=cls();if(!c)return;beginTextEdit(e.target);c.name=e.target.value.trim()||'Classe';save();renderHeader();$('#rl-cl').textContent=c.name};
 $('#cl-add').onclick=()=>{const c=cls();snap();$('#st-q').value='';const s=stu({});c.students.push(s);c.sample=false;save();renderEleves();$(`tr[data-id="${s.id}"] .f`)?.focus()};
 $('#cl-sort').onclick=()=>{const c=cls();snap();sortSt(c.students);save();renderEleves()};
 $('#cl-imp').onclick=()=>importDlg('add');
@@ -1520,7 +1536,7 @@ function addStudents(c,name,rows,roomId){
  if(!c){const p={id:uid(),name:'Plan principal',roomId,assign:{},locked:[]};
   c=norm({classes:[{name:name||'Classe',col:nextCol(),students:L,plans:[p],planId:p.id}],rooms:S.rooms,defaultRoom:S.defaultRoom}).classes[0];
   S.classes.push(c);if(L.length) autoPlace(c,c.plans[0]);return {c,n:L.length,isNew:true}}
- if(c.sample){c.students=L;c.pairs=[];c.plans.forEach(p=>{p.assign={};p.locked=[]});c.groups=null;c.order=null;c.out=[];c.abs={d:'',ids:[]};c.sample=false;if(name) c.name=name;autoPlace(c,plan(c));return {c,n:L.length}}
+ if(c.sample){resetWheel();c.students=L;c.pairs=[];c.plans.forEach(p=>{p.assign={};p.locked=[]});c.groups=null;c.order=null;c.out=[];c.abs={d:'',ids:[]};c.sample=false;if(name) c.name=name;autoPlace(c,plan(c));return {c,n:L.length}}
  const have=new Map(c.students.map(s=>[key(s),s])), nw=[];let upd=0;
  L.forEach(s=>{const o=have.get(key(s));if(!o){nw.push(s);return}const add=s.adapt.filter(x=>!(o.adapt||[]).includes(x));if(add.length){o.adapt=AD_CODES.filter(x=>(o.adapt||[]).includes(x)||add.includes(x));upd++}});
  c.students.push(...nw);const p=plan(c);if(!Object.keys(p.assign).length) autoPlace(c,p);else fillFree(c,p);
@@ -1648,7 +1664,7 @@ function importDlg(mode){
    S.classes.push(nc);S.classId=nc.id;if(L.length) autoPlace(nc,nc.plans[0]);closeDlg();save();location.hash=L.length?'#plan':'#eleves';renderAll();toast(L.length?`${nc.name} créée et placée dans ${room(p.roomId).name}.`:`${nc.name} créée.`);return}
   if(!L.length){toast('Aucun élève reconnu');return}
   const c=cls(), rep=f.rep?.checked;
-  if(rep){c.students=L;c.pairs=[];c.plans.forEach(p=>{p.assign={};p.locked=[]});c.groups=null;c.order=null;c.out=[];c.abs={d:'',ids:[]}}else c.students.push(...L);
+  if(rep){resetWheel();c.students=L;c.pairs=[];c.plans.forEach(p=>{p.assign={};p.locked=[]});c.groups=null;c.order=null;c.out=[];c.abs={d:'',ids:[]}}else c.students.push(...L);
   c.sample=false;const p=plan(c), was=Object.keys(p.assign).length;if(!was) autoPlace(c,p);else fillFree(c,p);
   closeDlg();save();renderAll();toast(rep||!was?`${L.length} élèves importés.`:`${L.length} élèves ajoutés aux places libres (les autres n'ont pas bougé).`,'Annuler',undo)}}
 
@@ -1670,10 +1686,13 @@ function renderHasard(){
  $$('.seg [data-hz]').forEach(b=>b.setAttribute('aria-selected',b.dataset.hz===hzTab));
  $('#hz-roue').hidden=hzTab!=='roue';$('#hz-grp').hidden=hzTab!=='grp';$('#hz-ord').hidden=hzTab!=='ord';
  $('#wh-norep').checked=c.norep;
- if(c.gopt){const o=c.gopt;grMode=o.mode;$('#gr-v').value=o.v;$('#gr-sep').checked=o.sep;$('#gr-mix').checked=o.mix;$('#gr-mot').checked=o.mot;$('#gr-bav').checked=o.bav}
+ if(groupClass!==c){
+  groupClass=c;const o=c.gopt||groupDefaults;grMode=o.mode;$('#gr-v').value=o.v;
+  for(const k of ['sep','mix','mot','bav'])$('#gr-'+k).checked=o[k]}
  if(hzTab==='roue'){drawWheel();updLeft()}
  grSum();renderGroups();renderOrder()}
-let grMode='n';
+const groupDefaults={mode:'n',v:4,sep:true,mix:false,mot:true,bav:true};
+let grMode='n',groupClass=null;
 function grSum(){
  $$('#gr-mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===grMode));
  $('#gr-v').setAttribute('aria-label',grMode==='n'?'Nombre de groupes':'Élèves par groupe');
@@ -1733,7 +1752,7 @@ function makeGroups(c,ids,k,o){
  return best}
 function formGroups(c=cls()){
  if(!c) return;const ids=presents(c).map(s=>s.id);if(!ids.length){toast('Personne de présent');return}
- const o=c.gopt||{mode:'n',v:4,sep:true,mix:false,mot:true,bav:true}, v=Math.max(1,+o.v||1), k=o.mode==='n'?Math.min(v,ids.length):Math.ceil(ids.length/v);
+ const o=c.gopt||groupDefaults, v=clamp(Math.round(+o.v||1),1,30), k=o.mode==='n'?Math.min(v,ids.length):Math.ceil(ids.length/v);
  c.groups=makeGroups(c,ids,k,o);save()}
 const GCOL=["#f97316","#2563eb","#16a34a","#9333ea","#db2777","#0891b2","#ca8a04","#dc2626","#4f46e5","#0d9488"];
 function missing(c,ids){const assigned=new Set(ids);return presents(c).map(s=>s.id).filter(id=>!assigned.has(id))}
@@ -1770,10 +1789,19 @@ groupBox.onclick=e=>{
  openDlg(`<div class="dl"><h2>Déplacer ${esc(b.textContent)}</h2><div class="row">${c.groups.map((g,i)=>`<button data-to="${i}" ${g.includes(id)?'disabled':''}>Groupe ${i+1}</button>`).join('')}</div><div class="row end"><button data-close>Annuler</button></div></div>`);
  dlg.querySelectorAll('[data-to]').forEach(t=>t.onclick=()=>{closeDlg();if(cls()===c)moveMember(id,+t.dataset.to)})};
 function renderGroups(){const c=cls();groupBox.innerHTML=c.groups?'<p class="hint">Glisse un prénom ou clique dessus pour le changer de groupe.</p>'+groupsHtml(c,activeGroups(c),false,true):'<p class="mut">Choisis le nombre de groupes puis « Former les groupes ». Seuls les présents sont répartis.</p>'}
-$('#gr-f').onsubmit=e=>{e.preventDefault();const c=cls();c.gopt={mode:grMode,v:clamp(+$('#gr-v').value||1,1,30),sep:$('#gr-sep').checked,mix:$('#gr-mix').checked,mot:$('#gr-mot').checked,bav:$('#gr-bav').checked};formGroups(c);renderGroups()};
+function prepareGroups(c){
+ if(!presents(c).length){toast('Personne de présent');return false}
+ if(!$('#gr-f').reportValidity())return false;
+ c.gopt={mode:grMode,v:clamp(+$('#gr-v').value||1,1,30),sep:$('#gr-sep').checked,mix:$('#gr-mix').checked,mot:$('#gr-mot').checked,bav:$('#gr-bav').checked};
+ formGroups(c);renderGroups();return true}
+$('#gr-f').onsubmit=e=>{e.preventDefault();prepareGroups(cls())};
 const groupsText=c=>{const nm=namer(c);return groupLists(c,activeGroups(c)).map(row=>row.title+' : '+row.ids.map(id=>nm.get(id)).join(', ')).join('\n')};
-$('#gr-copy').onclick=()=>{const c=cls();if(c.groups) copy(groupsText(c))};
-$('#gr-proj').onclick=()=>{const c=cls();if(!c.groups)return;showOv(c.name+' · groupes',box=>{
+// Ne jamais redistribuer des groupes déjà ajustés par le professeur.
+function readyGroups(c){
+ if(!c||!presents(c).length){toast('Personne de présent');return false}
+ return !!c.groups||prepareGroups(c)}
+$('#gr-copy').onclick=()=>{const c=cls();if(readyGroups(c))copy(groupsText(c))};
+$('#gr-proj').onclick=()=>{const c=cls();if(!readyGroups(c))return;showOv(c.name+' · groupes',box=>{
  box.innerHTML=groupsHtml(c,activeGroups(c),true);
  const root=box.firstElementChild,n=root.children.length;
  let best=0,cols=1;
@@ -1785,7 +1813,7 @@ $('#gr-proj').onclick=()=>{const c=cls();if(!c.groups)return;showOv(c.name+' · 
    if(root.offsetHeight<=box.clientHeight-32)lo=f;else hi=f-1}
   if(lo>best){best=lo;cols=k}}
  root.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';root.style.fontSize=best+'px'})};
-$('#gr-board').onclick=()=>{const c=cls();if(!c) return;if(!c.groups) formGroups(c);if(!S.board.widgets.some(w=>w.type==='groups')) addWidget('groups',true);location.hash='#ardoise'};
+$('#gr-board').onclick=()=>{if(!readyGroups(cls()))return;if(!S.board.widgets.some(w=>w.type==='groups'))addWidget('groups',true);location.hash='#ardoise'};
 function showOv(title,fill){const ov=$('#ov');$('#ov-t').textContent=title;$('#ov-tools').innerHTML='<button id="ov-fs">Plein écran</button><button id="ov-x" class="pri">Fermer</button>';ov.hidden=false;const box=$('#ov-c');ov._draw=()=>fill(box);fill(box);$('#ov-fs').onclick=()=>fullscreen(ov);$('#ov-x').onclick=closeOv}
 function orderRest(c){const nm=namer(c);return missing(c,c.order.ids).map(id=>nm.get(id)).join(', ')}
 function renderOrder(){const c=cls(), nm=namer(c), o=c.order,rest=o&&orderRest(c);
@@ -1793,11 +1821,15 @@ function renderOrder(){const c=cls(), nm=namer(c), o=c.order,rest=o&&orderRest(c
  $('#or-rest').innerHTML=rest?'Hors ordre de passage · '+esc(rest)+' <button id="or-add">Ajouter à la fin</button>':'';
  if(rest)$('#or-add').onclick=()=>{snap();o.ids.push(...missing(c,o.ids));save();renderOrder()};
  $('#or-out').innerHTML=o?activeOrder(c).map(id=>`<li class="${o.done.includes(id)?'done':''}"><button data-id="${id}">${esc(nm.get(id))}</button></li>`).join(''):'<li class="mut">Clique sur « Nouvel ordre ».</li>'}
-$('#or-go').onclick=()=>{const c=cls();c.order={ids:shuffle(presents(c).map(s=>s.id)),done:[]};save();renderOrder()};
+function prepareOrder(c,renew=false){
+ if(!presents(c).length){toast('Personne de présent');return false}
+ if(renew||!c.order){c.order={ids:shuffle(presents(c).map(s=>s.id)),done:[]};save();renderOrder()}
+ return true}
+$('#or-go').onclick=()=>prepareOrder(cls(),true);
 $('#or-out').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b) return;const o=cls().order, id=b.dataset.id;o.done=o.done.includes(id)?o.done.filter(x=>x!==id):[...o.done,id];save();renderOrder()});
-$('#or-copy').onclick=()=>{const c=cls(),nm=namer(c);if(!c.order)return;const rest=orderRest(c);
+$('#or-copy').onclick=()=>{const c=cls(),nm=namer(c);if(!prepareOrder(c))return;const rest=orderRest(c);
  copy(activeOrder(c).map((id,i)=>(i+1)+'. '+nm.get(id)).join('\n')+(rest?'\nHors ordre de passage · '+rest:''))};
-$('#or-proj').onclick=()=>{const c=cls();if(!c.order) return;showOv(`${c.name} · ordre de passage`,box=>{const nm=namer(c);box.innerHTML=`<ol class="ord" style="max-width:900px;margin:auto;font-size:clamp(20px,2.6vw,34px)">${activeOrder(c).map(id=>`<li class="${c.order.done.includes(id)?'done':''}"><button style="font-size:inherit;min-height:1.8em">${esc(nm.get(id))}</button></li>`).join('')}</ol>${orderRest(c)?'<p class="pending">Hors ordre de passage · '+esc(orderRest(c))+'</p>':''}`})};
+$('#or-proj').onclick=()=>{const c=cls();if(!prepareOrder(c))return;showOv(`${c.name} · ordre de passage`,box=>{const nm=namer(c);box.innerHTML=`<ol class="ord" style="max-width:900px;margin:auto;font-size:clamp(20px,2.6vw,34px)">${activeOrder(c).map(id=>`<li class="${c.order.done.includes(id)?'done':''}"><button style="font-size:inherit;min-height:1.8em">${esc(nm.get(id))}</button></li>`).join('')}</ol>${orderRest(c)?'<p class="pending">Hors ordre de passage · '+esc(orderRest(c))+'</p>':''}`})};
 
 /* ---------- vue Projection (id interne : ardoise) ---------- */
 let AC=null, zTop=10;
@@ -2121,8 +2153,12 @@ function opOp(op){
  else if(op==='dup'){const c=opFit(r,{...o,id:uid(),p:o.p+o.len+20});r.op.push(c);selOp=c.id}
  else if(op==='del'){r.op=r.op.filter(x=>x!==o);selOp=null}
  opFit(r,o);save();renderSalles()}
-['rm-name','rm-w','rm-h'].forEach(id=>$('#'+id).addEventListener('change',()=>{
- const r=curRoom();snap();r.name=$('#rm-name').value.trim()||'Salle';r.w=clamp(+$('#rm-w').value||r.w,300,2000);r.h=clamp(+$('#rm-h').value||r.h,300,2000);
+$('#rm-name').oninput=e=>{
+ const r=curRoom();beginTextEdit(e.target);r.name=e.target.value.trim()||'Salle';
+ const b=$('#rm-list .on b');if(b)b.textContent=r.name;save()};
+$('#rm-name').onchange=e=>e.target.value=curRoom().name;
+['rm-w','rm-h'].forEach(id=>$('#'+id).addEventListener('change',()=>{
+ const r=curRoom();snap();r.w=clamp(+$('#rm-w').value||r.w,300,2000);r.h=clamp(+$('#rm-h').value||r.h,300,2000);
  r.op.forEach(o=>opFit(r,o));
  r.items.forEach(it=>{const g=geom(it);it.x=clamp(it.x,0,Math.max(0,r.w-g.w));it.y=clamp(it.y,0,Math.max(0,r.h-g.h))});save();renderSalles()}));
 $$('[data-new]').forEach(b=>b.onclick=()=>{
@@ -2274,16 +2310,32 @@ async function exportData(){
   catch(e){if(e&&e.name==='AbortError') return}}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nm;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);done();toast('Fichier « '+nm+' » dans tes Téléchargements : copie-le sur ta clé USB')}
  catch(e){toast('Enregistrement impossible ici : utilise « Copier mes données »')}}
+// Refuser une copie incomplète avant d'afficher le dialogue de remplacement.
+function validBackup(d){
+ const records=v=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'&&!Array.isArray(x));
+ const strings=v=>Array.isArray(v)&&v.every(x=>typeof x==='string');
+ const names=(x,keys)=>keys.every(k=>x[k]==null||typeof x[k]==='string');
+ if(!records(d?.rooms)||!d.rooms.length||!records(d.classes))return false;
+ if(d._t!=null&&(!Number.isFinite(d._t)||!Number.isFinite(new Date(d._t).getTime())))return false;
+ if(d.board&&(!records(d.board.widgets)||!d.board.widgets.every(w=>Object.hasOwn(WD,w.type)&&
+   (w.type!=='steps'||records(w.items))&&(w.type!=='pick'||strings(w.out)))))return false;
+ if(d.signals&&!records(d.signals))return false;
+ if(!d.rooms.every(r=>names(r,['name'])&&records(r.items)))return false;
+ if(!d.classes.every(c=>names(c,['name'])&&records(c.students)&&c.students.every(s=>names(s,['first','last','nick','note']))&&
+  (c.plans==null||records(c.plans))&&(c.pairs==null||Array.isArray(c.pairs))&&
+  (c.out==null||strings(c.out))&&(c.groups==null||Array.isArray(c.groups)&&c.groups.every(strings))&&
+  (c.order==null||strings(c.order.ids)&&strings(c.order.done))))return false;
+ try{norm(d);return true}catch{return false}}
 function restore(text){
  let d;try{d=JSON.parse(text)}catch(e){toast('Ce texte n\'est pas une sauvegarde valide');return}
- if(!d||!Array.isArray(d.classes)||!Array.isArray(d.rooms)){toast('Ce fichier n\'est pas une sauvegarde d\'En place');return}
+ if(!validBackup(d)){toast('Sauvegarde incomplète ou invalide. Tes données sont conservées.');return}
  const real=x=>x.classes.filter(c=>!c.sample), desc=x=>{const L=real(x), n=L.reduce((a,c)=>a+(c.students||[]).length,0);
   return L.length?`<b>${L.length} classe${L.length>1?'s':''}</b> · ${n} élève${n>1?'s':''}<br><span class="mut">${esc(L.slice(0,6).map(c=>c.name).join(', '))}${L.length>6?'…':''}</span>`:'<span class="mut">Seulement la classe d\'exemple</span>'};
- const ft=+d._t||0, ht=+S._t||0, older=ft&&ht&&ft<ht-60000&&real(S).length, same=ft&&ft===ht;
+ const ft=+d._t||0,ht=+S._t||0,older=ft&&ht&&ft<ht&&real(S).length,same=ft&&ft===ht&&JSON.stringify(d)===JSON.stringify(S);
  openDlg(`<div class="dl"><h2>Importer ces données ?</h2>
   <div class="cmpd"><div><h3>📄 Dans le fichier</h3>${desc(d)}<p class="mut">${ft?'Enregistré '+esc(quand(ft)):'Date inconnue'}</p></div>
   <div><h3>💻 Ici, en ce moment</h3>${desc(S)}<p class="mut">${ht?'Modifié '+esc(quand(ht)):'Date inconnue'}</p></div></div>
-  ${same?'<p class="ok" style="margin:0">Ce sont exactement les mêmes données que celles d\'ici.</p>':older?'<p class="warn" style="margin:0">⚠️ <b>Le fichier est plus ancien</b> que ce qui est ici : tu perdrais les modifications faites depuis.</p>':ft&&ht&&ft>ht?'<p class="ok" style="margin:0">Le fichier est plus récent : c\'est sans doute celui que tu veux.</p>':''}
+  ${same?'<p class="ok" style="margin:0">Ce sont exactement les mêmes données que celles d\'ici.</p>':ft&&ft===ht?'<p class=warn>Même date, contenu différent. Vérifie la copie à conserver.</p>':older?'<p class="warn" style="margin:0">⚠️ <b>Le fichier est plus ancien</b> que ce qui est ici : tu perdrais les modifications faites depuis.</p>':ft&&ht&&ft>ht?'<p class="ok" style="margin:0">Le fichier est plus récent : c\'est sans doute celui que tu veux.</p>':''}
   <p class="mut" style="margin:0;font-size:14px">Les classes, plans et salles d'ici seront remplacés par ceux du fichier. Tu pourras revenir en arrière tout de suite avec « Annuler ».</p>
   <div class="row end"><button data-close>Ne rien changer</button><button class="${older?'danger':'pri'}" id="imp-ok">Remplacer par le fichier</button></div></div>`);
  $('#imp-ok').onclick=()=>{closeDlg();snap(true);S=norm(d);selRoom=null;selItem=null;pick=null;save();renderAll();toast('Données importées','Annuler',undo)}}
@@ -2345,7 +2397,7 @@ async function nuRecover(){
  let d;
  try{const r=await fetch('/api/nuage/fichier/en-place',{cache:'no-store',headers:{'X-Applis-Pro':'1'}});if(r.status===404){toast('Rien d\'En place ! dans ton Nuage pour l\'instant');return}if(!r.ok) throw 0;d=await r.json()}
  catch(e){toast('Impossible de lire ton Nuage pour l\'instant');return}
- if(!d||!Array.isArray(d.classes)||!Array.isArray(d.rooms)){toast('Le fichier du Nuage n\'est pas une sauvegarde d\'En place');return}
+ if(!validBackup(d)){toast('Copie du Nuage incomplète ou invalide. Tes données sont conservées.');return}
  if(!await ask(`Remplacer les données de cet ordinateur par celles du Nuage (${d.classes.length} classe${d.classes.length>1?'s':''}${d._t?', enregistrées '+quand(d._t):''}) ?`,'Prendre celle du Nuage')) return;
  try{await nuApi('/adopter/en-place?t='+(+d._t||0),'POST')}catch(e){}
  snap(true);S=norm(d);selRoom=null;selItem=null;pick=null;save();renderAll();toast('Données du Nuage récupérées','Annuler',undo);setTimeout(nuRefresh,12000)}

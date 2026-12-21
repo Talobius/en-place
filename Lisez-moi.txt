@@ -1,4 +1,4 @@
-EN PLACE !  1.2.0
+EN PLACE !  1.2.1
 
 1. Extrais le dossier complet sur le PC ou une clé USB, dans un emplacement
    où tu peux enregistrer des fichiers.

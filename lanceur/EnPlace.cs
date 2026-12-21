@@ -15,8 +15,8 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly: AssemblyTitle("En place !")]
 [assembly: AssemblyProduct("En place !")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 
 static class Paths
 {
@@ -291,7 +291,7 @@ static class Nuage
         try
         {
             var r = (HttpWebRequest)WebRequest.Create(url);
-            r.Method = method; r.UserAgent = "En place/1.2.0"; r.Timeout = delai; r.ReadWriteTimeout = delai + 10000;
+            r.Method = method; r.UserAgent = "En place/1.2.1"; r.Timeout = delai; r.ReadWriteTimeout = delai + 10000;
             r.AllowAutoRedirect = false;
             if (auth) r.Headers["Authorization"] = "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(utilisateur + ":" + mdp));
             r.Headers["OCS-APIRequest"] = "true";
