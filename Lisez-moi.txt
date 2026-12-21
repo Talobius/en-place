@@ -1,4 +1,4 @@
-EN PLACE !  1.1.0
+EN PLACE !  1.2.0
 
 1. Extrais le dossier complet sur le PC ou une clé USB, dans un emplacement
    où tu peux enregistrer des fichiers.
@@ -8,6 +8,9 @@ EN PLACE !  1.1.0
 Les classes et les salles sont enregistrées dans le dossier « donnees »,
 à côté de l'exécutable. Une copie quotidienne est conservée dans
 « donnees\sauvegardes » (30 copies maximum). Garde ces données privées.
+Sur un poste partagé, utilise un dossier protégé et un profil de navigateur
+personnel. Le même dossier donne accès aux mêmes classes. Le chemin du
+dossier est indiqué dans Sauvegarde.
 Pour quitter le lanceur, clic droit sur son icône près de l'horloge > Quitter.
 
 Avant de changer de poste ou de version, utilise Sauvegarde > Enregistrer
@@ -17,6 +20,10 @@ avant de confirmer. La connexion à Mon Nuage est facultative.
 
 Dans Salles, clique sur une table et tourne la molette dessus pour la
 faire pivoter de 45°. Ctrl + clic sélectionne plusieurs meubles.
+
+À la fin de la projection du plan, les infos prof restent masquées.
+Coupe la projection avant de les réafficher. Le tableau est commun à toutes
+les classes. Utilise « Vider le tableau » pour repartir à zéro entre deux cours.
 
 Aide et sources : https://github.com/Talobius/en-place
 Police Lexend sous licence SIL OFL, accessible depuis l'icône du lanceur.

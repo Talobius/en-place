@@ -26,14 +26,23 @@ Depuis les sources du dépôt, vous pouvez aussi ouvrir **index.html** directeme
 
 Pour montrer le plan aux élèves, utilisez **Projeter**. Les repères réservés au professeur sont masqués dans cette vue et à l’impression. Pour créer un PDF, choisissez **Imprimer / PDF** puis la destination PDF de votre navigateur.
 
+## En cours
+
+- **Changement de salle** — Ouvrez le plan déjà préparé pour cette salle ou créez-en un pour garder les places et les épingles du premier. « Remplacer le plan actuel » relance le placement.
+- **Élève en retard** — Cochez sa présence dans Hasard. Si les groupes sont déjà formés, l’élève apparaît dans « À répartir ». Glissez son prénom sur un groupe ou cliquez dessus pour choisir. Dans l’ordre de passage, « Ajouter à la fin » conserve les passages déjà effectués.
+- **Fin de projection** — Les repères et règles individuels restent masqués en fermant le plan projeté. Après avoir coupé la projection, utilisez « Afficher les infos prof » pour les retrouver.
+- **Entre deux cours** — Le tableau reste commun aux classes. « Vider le tableau » retire les modules et les dessins et arrête les minuteurs après confirmation. Les groupes, les plans et les classes sont conservés.
+
 ## Raccourcis utiles
 
 - **Plan** — Saisissez quelques lettres du nom ou du prénom pour repérer un élève. Survolez une règle non respectée pour retrouver les places concernées.
-- **Salles** — Sélectionnez une table et tournez la molette dessus pour la faire pivoter de 45° par cran. Tracez un rectangle depuis le sol ou maintenez **Ctrl** en cliquant sur les meubles. Alignez la sélection en ligne ou en colonne. À partir de trois meubles, vous pouvez répartir les espaces. **Ctrl + D** duplique la sélection. **Verrouiller** empêche les déplacements involontaires.
+- **Salles** — Sélectionnez une table et tournez la molette dessus pour la faire pivoter de 45° par cran. Tracez un rectangle depuis le sol ou maintenez **Ctrl** en cliquant sur les meubles. Alignez la sélection en ligne ou en colonne. À partir de trois meubles, vous pouvez répartir les espaces. **Ctrl + D** duplique la sélection. **Verrouiller** empêche les déplacements involontaires. Un contour orange signale un chevauchement de plateaux sans bloquer le déplacement.
 - **Projection** — Double-cliquez sur le titre d’un module pour l’agrandir. **Échap** rétablit sa taille. **Masquer** dissimule les outils et, avec une souris, les commandes réapparaissent au survol.
 - **Annuler et rétablir** — Utilisez **Ctrl + Z** puis **Ctrl + Y** pour revenir sur une modification du plan ou de la salle et la rétablir.
 
 ## Sauvegardes
+
+**Poste partagé** — Gardez le programme et son dossier de données dans un espace personnel protégé. Deux utilisateurs du même dossier retrouvent les mêmes classes, même avec des navigateurs différents. Utilisez aussi un profil de navigateur personnel pour les copies locales et les dessins. Le chemin du dossier figure dans **Sauvegarde**.
 
 Le point du bouton **Sauvegarde** indique l’état local. Il est orange pendant l’écriture, vert lorsqu’elle aboutit et rouge en cas d’échec. Survolez-le pour lire le détail. L’icône du nuage indique séparément l’état de la synchronisation.
 
