@@ -15,11 +15,17 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly: AssemblyTitle("En place !")]
 [assembly: AssemblyProduct("En place !")]
-[assembly: AssemblyVersion("1.2.1.0")]
-[assembly: AssemblyFileVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 static class Paths
 {
+#if PORTABLE
+    public static readonly bool Portable = true;
+#else
+    public static readonly bool Portable = false;
+#endif
+    public static readonly string Session = Guid.NewGuid().ToString("N");
     public static readonly string Root = Path.GetDirectoryName(Application.ExecutablePath);
     public static readonly string Reglages = Path.Combine(Root, "donnees");
     public static readonly bool Removable = new DriveInfo(Path.GetPathRoot(Root)).DriveType == DriveType.Removable;
@@ -100,6 +106,21 @@ sealed class Server
         try
         {
             string path = Uri.UnescapeDataString(req.Url.AbsolutePath);
+            if (Paths.Portable)
+            {
+                res.Headers["Content-Security-Policy"] = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+                res.Headers["Referrer-Policy"] = "no-referrer";
+                if (path.StartsWith("/api/"))
+                {
+                    if (req.Headers["X-Portable"] != Paths.Session ||
+                        (path != "/api/portable/info" && path != "/api/portable/data/en-place"))
+                    { SendText(res,403,"text/plain","Session fermée"); return; }
+                    path = path.Replace("/api/portable/", "/api/");
+                }
+                else if ((path == "/en-place/" || path == "/en-place/index.html") &&
+                         req.QueryString["session"] != Paths.Session)
+                { SendText(res,403,"text/plain","Relance En place !"); return; }
+            }
             if (path == "/api/info")
             {
                 string qui = req.QueryString["app"];
@@ -160,7 +181,7 @@ sealed class Server
                     using (var ms = new MemoryStream()) { req.InputStream.CopyTo(ms); body = ms.ToArray(); }
                     if (body.Length == 0 || body.Length > 50 * 1024 * 1024) { SendText(res, 400, "text/plain", "taille"); return; }
                     Write(app, name, file, body);
-                    Nuage.Planifier(name);
+                    if (!Paths.Portable) Nuage.Planifier(name);
 
                     SendText(res, 200, "application/json", "{\"ok\":true}");
                 }
@@ -178,6 +199,13 @@ sealed class Server
                     if (stream == null) { SendText(res,404,"text/plain","Introuvable"); return; }
                     string type;
                     if (!Mime.TryGetValue(Path.GetExtension(rel),out type)) type = "application/octet-stream";
+                    if (Paths.Portable && rel == "index.html")
+                    {
+                        using (var reader = new StreamReader(stream, Encoding.UTF8))
+                            SendText(res,200,type,reader.ReadToEnd().Replace("const portableSession='';",
+                                "const portableSession='" + Paths.Session + "';"));
+                        return;
+                    }
                     using (var data = new MemoryStream()) { stream.CopyTo(data); Send(res,200,type,data.ToArray()); }
                 }
             }
@@ -539,6 +567,41 @@ static class EnPlace
         }
         return candidates.FirstOrDefault(File.Exists);
     }
+    // Le profil, les caches et les fichiers temporaires du navigateur suivent le support.
+    static int Portable(int port)
+    {
+        string browser = FindBrowser();
+        if (browser == null) { MessageBox.Show("Chrome ou Edge est nécessaire.", "En place !"); return 1; }
+        string profile = Path.Combine(Paths.Root, ".session-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(profile);
+            string url = "http://localhost:" + port + "/en-place/?session=" + Paths.Session;
+            string privacy = browser.EndsWith("msedge.exe", StringComparison.OrdinalIgnoreCase) ? "--inprivate" : "--incognito";
+            var start = new ProcessStartInfo(browser, "--user-data-dir=\"" + profile + "\" " + privacy +
+                " --no-first-run --no-default-browser-check --disable-extensions --disable-sync --disable-background-mode" +
+                " --disable-background-networking --disable-breakpad --disable-crash-reporter --start-maximized --app=\"" + url + "\"");
+            start.UseShellExecute = false;
+            start.EnvironmentVariables["TEMP"] = start.EnvironmentVariables["TMP"] = profile;
+            using (var process = Process.Start(start))
+            {
+                process.WaitForExit();
+                if (process.ExitCode != 0) throw new IOException("Le navigateur s’est arrêté. Vérifie que le dossier est accessible en écriture et que Chrome ou Edge est autorisé.");
+            }
+            return 0;
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "En place ! portable"); return 1; }
+        finally
+        {
+            // Uniquement le répertoire aléatoire créé pour cette session.
+            for (int i=0; i<10 && Directory.Exists(profile); i++)
+            {
+                try { Directory.Delete(profile,true); }
+                catch { Thread.Sleep(150); }
+            }
+        }
+    }
+
     static void Ouvrir(int port)
     {
         string url = "http://localhost:" + port + "/en-place/";
@@ -599,9 +662,9 @@ static class EnPlace
         using (var signal = new EventWaitHandle(false, EventResetMode.AutoReset, id+"-show"))
         {
             bool test = args.Length >= 2 && args[0]=="--test";
-            if (!first) { if (!test) signal.Set(); return test ? 2 : 0; }
-            if (!test && DejaServie(Registre.Web[0])) return 0;
-            Nuage.Charger();
+            if (!first) { if (!test) { if (Paths.Portable) MessageBox.Show("En place ! est déjà ouvert.", "En place !"); else signal.Set(); } return test ? 2 : 0; }
+            if (!test && !Paths.Portable && DejaServie(Registre.Web[0])) return 0;
+            if (!Paths.Portable) Nuage.Charger();
             var server = new Server();
             if (!server.Start())
             {
@@ -610,6 +673,7 @@ static class EnPlace
             }
             try
             {
+                if (Paths.Portable && !test) return Portable(server.Port);
                 using (var tray = new NotifyIcon())
                 using (var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath))
                 using (var menu = new ContextMenuStrip())
@@ -632,14 +696,14 @@ static class EnPlace
                         if (test && DateTime.UtcNow>=stop) Application.ExitThread();
                         else if (signal.WaitOne(0) && !test) Ouvrir(server.Port);
                     };
-                    if (test) File.WriteAllText(args[1],server.Port.ToString());
+                    if (test) File.WriteAllText(args[1],server.Port.ToString() + (Paths.Portable ? "?session=" + Paths.Session : ""));
                     else { tray.Visible=true; Ouvrir(server.Port); }
                     timer.Start();
                     Application.Run();
                     tray.Visible=false;
                 }
             }
-            finally { server.Stop(); TerminerEnvois(); }
+            finally { server.Stop(); if (!Paths.Portable) TerminerEnvois(); }
         }
         return 0;
     }

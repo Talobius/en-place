@@ -1,0 +1,18 @@
+EN PLACE ! 1.3.0 · ÉDITION PORTABLE POUR WINDOWS
+
+Décompresse tout le dossier sur ta clé. Lance En place.exe depuis la clé.
+Chrome ou Edge doit être installé. Aucun compte ni Internet nécessaire.
+Dans Sauvegarde, vérifie le dossier et importe éventuellement ton fichier JSON.
+Les données sont dans donnees/en-place.json et les copies quotidiennes dans
+donnees/sauvegardes. Garde une sauvegarde séparée sur un support autorisé.
+
+Attends le point vert, ferme la fenêtre et attends la fin du lanceur avant
+d’éjecter la clé. Les dessins et l’historique d’annulation sont temporaires.
+Aucune synchronisation automatique. Le profil temporaire est créé à côté
+du lanceur sur la clé. Il peut y rester si le navigateur s’arrête brutalement.
+Ne lance pas cette édition depuis Téléchargements ou depuis le ZIP.
+
+Protège ta clé. Les fichiers JSON ne sont pas chiffrés. Sur un PC partagé,
+évite le presse-papiers, les impressions et les exports sur le PC.
+Cette édition ne nettoie pas les anciens profils et ne peut pas garantir
+l’absence de traces système (mémoire virtuelle, journaux, outils du poste).

@@ -4,7 +4,13 @@
 
 [**⬇ Télécharger En place ! pour Windows (ZIP)**](https://github.com/Talobius/en-place/releases/latest/download/En-place-Windows.zip) · [Toutes les versions](https://github.com/Talobius/en-place/releases) · [Prise en main](#prise-en-main) · [Sauvegardes](#sauvegardes)
 
-## Démarrer
+## Clé USB
+
+[**Télécharger l’édition portable Windows**](https://craiebox.fr/En-place-Portable-1.3.0.zip). Décompressez le dossier sur la clé, lancez **En place.exe** depuis celle-ci et vérifiez la mention **Portable**. Pour reprendre des classes, utilisez **Sauvegarde → Importer un fichier**. Attendez le point vert, fermez la fenêtre puis éjectez la clé.
+
+Les classes et les sauvegardes quotidiennes sont à côté du lanceur. Cette édition ne synchronise rien et lance Chrome ou Edge avec un profil temporaire sur le même support. Les dessins et les annulations sont temporaires. Les JSON sont en clair. Protégez la clé et gardez une copie séparée. Les traces système, le presse-papiers, les impressions, les exports volontaires et les données des anciennes versions ne sont pas effacés.
+
+## Démarrer avec l’édition classique
 
 1. Téléchargez le ZIP puis extrayez **tout le dossier** dans un emplacement où vous pouvez écrire.
 2. Sous Windows, ouvrez **En place.exe** avec Chrome ou Edge installé. Le lanceur reste accessible près de l’horloge pendant l’utilisation.
@@ -56,6 +62,6 @@ Le point du bouton **Sauvegarde** indique l’état local. Il est orange pendant
 
 L’interface, les styles et le code JavaScript se trouvent dans [index.html](index.html). Aucun outil de compilation n’est nécessaire pour modifier l’interface. Le [code du lanceur](lanceur/EnPlace.cs) est fourni dans ce dépôt.
 
-Sous Windows, exécutez [lanceur\\construire.cmd](lanceur/construire.cmd) depuis une copie complète des sources. Le script utilise le compilateur C# du .NET Framework 4.x et Windows PowerShell. Il produit `dist/En place/En place.exe` et `dist/En-place-Windows.zip`. Le ZIP ne contient que le programme et le guide. Relancez la compilation après chaque modification de l’interface.
+Sous Windows, exécutez [lanceur\\construire.cmd](lanceur/construire.cmd) depuis une copie complète des sources. Le script utilise le compilateur C# du .NET Framework 4.x et Windows PowerShell. Il produit `dist/En place/En place.exe` et `dist/En-place-Windows.zip`. Il génère aussi `dist/En-place-Portable.zip` avec la variante PORTABLE. Chaque ZIP ne contient que le programme et son guide. Relancez la compilation après chaque modification de l’interface.
 
 La police Lexend est fournie sous [licence SIL Open Font License](polices/OFL.txt).

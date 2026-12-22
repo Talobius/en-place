@@ -734,6 +734,21 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
 <script>
 {
 'use strict';
+// Le lanceur portable injecte un identifiant éphémère avant tout accès au stockage.
+const portableSession='';
+const portable=!!portableSession;
+const appStorage={
+ getItem(k){return portable?null:localStorage.getItem(k)},
+ setItem(k,v){if(!portable)localStorage.setItem(k,v)},
+ removeItem(k){if(!portable)localStorage.removeItem(k)}
+};
+const apiRoot=portable?'/api/portable/':'/api/';
+const sessionHeaders=portable?{'X-Portable':portableSession}:{};
+if(portable){
+ document.title='En place ! · Portable';
+ document.body.spellcheck=false;
+ document.getElementById('bk').append(' · Portable');
+}
 /* ---------- utilitaires ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -847,15 +862,15 @@ function mini(r){
 let S=null, cur='plan', pick=null, selRoom=null, selItem=null, selOp=null, hzTab='roue';
 const undoStack=[];let UKEY='en-place-v1-annuler';
 /* Historique d'Annuler gardé dans ce navigateur : il ne sert que si les données n'ont pas changé ailleurs depuis (même horodatage). */
-function saveUndo(){try{let L=undoStack.slice(), t;while((t=JSON.stringify({t:S._t,L})).length>1500000&&L.length) L=L.slice(1);localStorage.setItem(UKEY,t)}catch(e){}}
-function loadUndo(){redoStack.length=0;$('#redo').disabled=true;try{const h=JSON.parse(localStorage.getItem(UKEY)||'null');undoStack.length=0;if(h&&h.t===S._t&&Array.isArray(h.L)) undoStack.push(...h.L)}catch(e){}$('#undo')&&($('#undo').disabled=!undoStack.length)}
+function saveUndo(){try{let L=undoStack.slice(), t;while((t=JSON.stringify({t:S._t,L})).length>1500000&&L.length) L=L.slice(1);appStorage.setItem(UKEY,t)}catch(e){}}
+function loadUndo(){redoStack.length=0;$('#redo').disabled=true;try{const h=JSON.parse(appStorage.getItem(UKEY)||'null');undoStack.length=0;if(h&&h.t===S._t&&Array.isArray(h.L)) undoStack.push(...h.L)}catch(e){}$('#undo')&&($('#undo').disabled=!undoStack.length)}
 let saveT=0, storeWarned=false;
 /* Lanceur local : quand l'appli est servie par lui, les données vont aussi dans son dossier « donnees » (elles suivent la clé USB). */
 let HOST=null, hostWarned=false;
 async function hostInit(){
  if(!/^https?:$/.test(location.protocol)||!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return null;
- try{const i=await (await fetch('/api/info?app=en-place',{cache:'no-store'})).json();if(i?.app!=='applis-pro') return null;HOST=i;
-  const r=await fetch('/api/data/en-place',{cache:'no-store'});if(r.status===404)return null;
+ try{const i=await (await fetch(apiRoot+'info?app=en-place',{cache:'no-store',headers:sessionHeaders})).json();if(i?.app!=='applis-pro') return null;HOST=i;
+  const r=await fetch(apiRoot+'data/en-place',{cache:'no-store',headers:sessionHeaders});if(r.status===404)return null;
   if(!r.ok)throw Error('lecture');
   const data=await r.json();
   if(!validBackup(data))throw Error('format');
@@ -867,21 +882,25 @@ function diskStatus(state,label){
 function pushHost(txt,keep){
  if(!HOST) return;
  const revision=++diskRevision;diskStatus('wait','Enregistrement en cours');
- fetch('/api/data/en-place',{method:'PUT',headers:{'Content-Type':'application/json','X-Applis-Pro':'1'},body:txt,keepalive:!!keep&&txt.length<60000})
-  .then(r=>{if(revision!==diskRevision)return;if(!r.ok) throw 0;diskStatus('ok','Enregistré sur disque');if(NU?.connecte){$('#bk-nu').setAttribute('class','nu sync');$('#bk').title='Nuage : synchronisation en attente';clearTimeout(pushHost.n);pushHost.n=setTimeout(nuRefresh,10500)}if(hostWarned){hostWarned=false;toast('Enregistrement dans le dossier d\'En place ! rétabli.')}})
-  .catch(()=>{if(revision!==diskRevision)return;diskStatus('error','Échec de l’enregistrement sur disque');if(!hostWarned&&!keep){hostWarned=true;toast('Le lanceur est fermé : tes changements restent dans ce navigateur. Relance-le pour les enregistrer dans le dossier de l’application.')}})}
+ fetch(apiRoot+'data/en-place',{method:'PUT',headers:{...sessionHeaders,'Content-Type':'application/json','X-Applis-Pro':'1'},body:txt,keepalive:!!keep&&txt.length<60000})
+  .then(r=>{if(revision!==diskRevision)return;if(!r.ok) throw 0;diskStatus('ok',portable?'Enregistré dans '+HOST.donnees:'Enregistré sur disque');if(NU?.connecte){$('#bk-nu').setAttribute('class','nu sync');$('#bk').title='Nuage : synchronisation en attente';clearTimeout(pushHost.n);pushHost.n=setTimeout(nuRefresh,10500)}if(hostWarned){hostWarned=false;toast('Enregistrement dans le dossier d\'En place ! rétabli.')}})
+  .catch(()=>{if(revision!==diskRevision)return;diskStatus('error','Échec de l’enregistrement sur disque');if(!hostWarned&&!keep){hostWarned=true;toast(portable?'Échec de sauvegarde. Garde cette fenêtre ouverte, vérifie la clé puis utilise Sauvegarde.':'Le lanceur est fermé : tes changements restent dans ce navigateur. Relance-le pour les enregistrer dans le dossier de l’application.')}})}
 function writeNow(keep){
  saveT=0;S._t=Date.now();const t=JSON.stringify(S);
  cacheState(t);pushHost(t,keep)}
 function cacheState(t){
- try{localStorage.setItem(KEY,t);if(HOST) localStorage.setItem(KEY+'-src',HOST.donnees);saveUndo();if(!HOST)diskStatus('ok','Enregistré dans ce navigateur')}catch(e){if(!HOST)diskStatus('error','Échec de l’enregistrement dans ce navigateur');if(!storeWarned&&!HOST){storeWarned=true;toast('Ce navigateur ne garde pas les données : pense à télécharger une sauvegarde.')}}
+ if(portable)return;
+ try{appStorage.setItem(KEY,t);if(HOST) appStorage.setItem(KEY+'-src',HOST.donnees);saveUndo();if(!HOST)diskStatus('ok','Enregistré dans ce navigateur')}catch(e){if(!HOST)diskStatus('error','Échec de l’enregistrement dans ce navigateur');if(!storeWarned&&!HOST){storeWarned=true;toast('Ce navigateur ne garde pas les données : pense à télécharger une sauvegarde.')}}
 }
 function save(keepRedo=false){if(!keepRedo&&redoStack.length){redoStack.length=0;$('#redo').disabled=true}diskRevision++;diskStatus('wait','Enregistrement en cours');clearTimeout(saveT);saveT=setTimeout(writeNow,250)}
+if(portable)addEventListener('beforeunload',e=>{
+ if(HOST&&S&&['wait','error'].includes($('#disk').dataset.state)){e.preventDefault();e.returnValue=true}
+});
 addEventListener('pagehide',()=>{if(saveT){clearTimeout(saveT);writeNow(true)}});
-function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
+function load(){try{const t=appStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
 // En place ! ouvert dans deux fenêtres : chacune reprend ce que l'autre vient d'enregistrer, au lieu de l'écraser ensuite.
 addEventListener('storage',e=>{
- if(e.key!==KEY||!e.newValue||!S) return;let d;try{d=JSON.parse(e.newValue)}catch(_){return}
+ if(portable||e.key!==KEY||!e.newValue||!S) return;let d;try{d=JSON.parse(e.newValue)}catch(_){return}
  if((d._t||0)<=(S._t||0)) return;clearTimeout(saveT);saveT=0;S=norm(d);pick=null;selItem=null;selOp=null;setTimeout(loadUndo,50);
  if(!inField(document.activeElement)) renderAll();else renderHeader()});
 const redoStack=[];
@@ -1344,7 +1363,7 @@ function closeOv(){
  if($('#ov-f')&&cur==='plan'&&cls()&&S.ui.info){S.ui.info=false;save();renderPlan()}
  ov.hidden=true;ov._draw=null;$('#ov-c').innerHTML='';if(document.fullscreenElement===ov) document.exitFullscreen?.().catch(()=>{})}
 addEventListener('fullscreenchange',()=>{const ov=$('#ov');if(!ov.hidden) setTimeout(()=>ov._draw?.(),120);if(cur==='ardoise') setTimeout(sizeCanvas,150)});
-function printDlg(all){if(all&&!cls()) all=false;
+function printDlg(all){if(portable&&!confirm("Une impression ou un PDF peut laisser une copie sur ce poste ou sur l’imprimante. Continuer ?"))return;if(all&&!cls()) all=false;
  openDlg(`<form class="dl" id="pr-f"><h2>Imprimer le plan</h2><p class="mut">Pour un PDF, choisis « Enregistrer au format PDF » comme imprimante dans la fenêtre qui s'ouvre.</p>
  <fieldset><legend>Quoi</legend><label class="ck"><input type="radio" name="w" value="one"${all?'':' checked'}> Ce plan (${esc(cls()?.name||'')})</label><label class="ck"><input type="radio" name="w" value="all"${all?' checked':''}> Toutes mes classes : une page par classe, avec le plan affiché de chacune</label></fieldset>
  <fieldset><legend>Sens du plan</legend><label class="ck"><input type="radio" name="v" value="desk" checked> Vue prof : comme tu vois la classe depuis ton bureau (tableau en bas)</label><label class="ck"><input type="radio" name="v" value="st"> Vue élèves : tableau en haut</label><label class="ck"><input type="radio" name="v" value="both"> Les deux (2 pages)</label></fieldset>
@@ -2003,10 +2022,10 @@ $('#bd-show').onclick=()=>{S.board.dock=true;save();renderBoard()};
 const cv=$('#draw'), pen={on:false,er:false,color:'#ffffff'};let DKEY='en-place-v1-dessin';let drawing=null, inkImg=null, inkT=0;
 /* Dessin enregistré dans ce navigateur (image), puis redessiné à la taille de l'ardoise à la prochaine ouverture. */
 function saveInk(){clearTimeout(inkT);inkT=setTimeout(()=>{try{const x=cv.getContext('2d'), d=x.getImageData(0,0,cv.width,cv.height).data;let any=false;for(let i=3;i<d.length;i+=4) if(d[i]){any=true;break}
- if(any) localStorage.setItem(DKEY,cv.toDataURL('image/png'));else localStorage.removeItem(DKEY)}catch(e){}},400)}
+ if(any) appStorage.setItem(DKEY,cv.toDataURL('image/png'));else appStorage.removeItem(DKEY)}catch(e){}},400)}
 function applyInk(){if(!cvSized||!inkImg||!inkImg.complete||!inkImg.naturalWidth) return;const k=cv.width/inkImg.naturalWidth;cv.getContext('2d').drawImage(inkImg,0,0,inkImg.naturalWidth*k,inkImg.naturalHeight*k);inkImg=null}
-let cvSized=false;function loadInk(){try{const u=localStorage.getItem(DKEY);if(u){inkImg=new Image();inkImg.onload=applyInk;inkImg.src=u}}catch(e){}}
-addEventListener('pagehide',()=>{if(inkT){clearTimeout(inkT);inkT=0;try{localStorage.setItem(DKEY,cv.toDataURL('image/png'))}catch(e){}}});
+let cvSized=false;function loadInk(){try{const u=appStorage.getItem(DKEY);if(u){inkImg=new Image();inkImg.onload=applyInk;inkImg.src=u}}catch(e){}}
+addEventListener('pagehide',()=>{if(inkT){clearTimeout(inkT);inkT=0;try{appStorage.setItem(DKEY,cv.toDataURL('image/png'))}catch(e){}}});
 function sizeCanvas(){
  const r=$('#board').getBoundingClientRect(), d=devicePixelRatio||1;if(!r.width) return;
  const Wd=Math.round(r.width*d), Hd=Math.round(r.height*d);if(cv.width===Wd&&cv.height===Hd){cvSized=true;applyInk();return}
@@ -2022,7 +2041,7 @@ $('#bd-clear').onclick=async()=>{
  if(!await ask('Retirer tous les modules et dessins et arrêter les minuteurs ? Les classes, groupes et plans seront conservés.','Vider le tableau'))return;
  zoomId=null;wd=null;drawing=null;pen.on=pen.er=false;setPen();
  S.board.widgets=[];S.board.dock=true;inkImg=null;clearTimeout(inkT);inkT=0;
- cv.getContext('2d').clearRect(0,0,cv.width,cv.height);try{localStorage.removeItem(DKEY)}catch{}
+ cv.getContext('2d').clearRect(0,0,cv.width,cv.height);try{appStorage.removeItem(DKEY)}catch{}
  save();renderBoard();toast('Tableau vidé')};
 cv.addEventListener('pointerdown',e=>{if(!pen.on) return;sizeCanvas();const r=cv.getBoundingClientRect(), d=cv.width/r.width;drawing={d,r,x:(e.clientX-r.left)*d,y:(e.clientY-r.top)*d};cv.setPointerCapture(e.pointerId);
  const x=cv.getContext('2d');x.lineCap='round';x.lineJoin='round';x.lineWidth=(pen.er?40:5)*d;x.strokeStyle=pen.color;x.globalCompositeOperation=pen.er?'destination-out':'source-over';
@@ -2298,16 +2317,17 @@ dlg.addEventListener('click',e=>{if(e.target.closest('[data-close]')) closeDlg()
 function ask(msg,ok){return new Promise(res=>{openDlg(`<div class="dl"><p style="font-size:17px">${esc(msg)}</p><div class="row end"><button data-close>Annuler</button><button class="danger" id="ask-ok">${esc(ok)}</button></div></div>`);let v=false;$('#ask-ok').onclick=()=>{v=true;closeDlg()};onDlgClose(()=>res(v))})}
 function promptDlg(title,label,val){return new Promise(res=>{openDlg(`<form class="dl" id="pd-f"><h2>${esc(title)}</h2><label class="blk">${esc(label)}<input name="v" value="${esc(val)}" autocomplete="off"></label><div class="row end"><button type="button" data-close>Annuler</button><button class="pri">Valider</button></div></form>`);let v=null;const f=$('#pd-f');f.v.select();f.onsubmit=e=>{e.preventDefault();v=f.v.value.trim()||null;closeDlg()};onDlgClose(()=>res(v))})}
 function toast(msg,label,fn){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${label?`<button>${esc(label)}</button>`:''}`;t.hidden=false;if(label) t.querySelector('button').onclick=()=>{t.hidden=true;fn()};clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,label?6500:3200)}
-async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copié')}catch(e){toast('Copie impossible ici')}}
+async function copy(t){if(portable&&!confirm('Le presse-papiers de cet ordinateur peut conserver les noms. Copier quand même ?'))return;try{await navigator.clipboard.writeText(t);toast('Copié')}catch(e){toast('Copie impossible ici')}}
 /* Emporter ses données : un fichier à mettre sur la clé USB ou le PC, puis à importer de l'autre côté. */
-let EXPK='en-place-v1-export';const lastExp=()=>{try{return +localStorage.getItem(EXPK)||0}catch(e){return 0}};
+let EXPK='en-place-v1-export';const lastExp=()=>{try{return +appStorage.getItem(EXPK)||0}catch(e){return 0}};
 async function exportData(){
  if(saveT){clearTimeout(saveT);writeNow()}
  const d=new Date(), nm=`en-place-donnees-${today()}-${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}.json`, txt=JSON.stringify(S);
- const done=()=>{try{localStorage.setItem(EXPK,Date.now())}catch(e){}if(dlg.open) closeDlg();toast('Données enregistrées dans « '+nm+' »')};
+ const done=()=>{try{appStorage.setItem(EXPK,Date.now())}catch(e){}if(dlg.open) closeDlg();toast('Données enregistrées dans « '+nm+' »')};
  if(window.showSaveFilePicker){   // Chrome / Edge : on choisit directement la clé USB
   try{const h=await showSaveFilePicker({suggestedName:nm,types:[{description:'Données En place !',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(txt);await w.close();done();return}
   catch(e){if(e&&e.name==='AbortError') return}}
+ if(portable){toast('Export indisponible. Ferme après enregistrement et copie donnees/en-place.json depuis la clé.');return}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nm;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);done();toast('Fichier « '+nm+' » dans tes Téléchargements : copie-le sur ta clé USB')}
  catch(e){toast('Enregistrement impossible ici : utilise « Copier mes données »')}}
 // Refuser une copie incomplète avant d'afficher le dialogue de remplacement.
@@ -2402,25 +2422,26 @@ async function nuRecover(){
  try{await nuApi('/adopter/en-place?t='+(+d._t||0),'POST')}catch(e){}
  snap(true);S=norm(d);selRoom=null;selItem=null;pick=null;save();renderAll();toast('Données du Nuage récupérées','Annuler',undo);setTimeout(nuRefresh,12000)}
 async function nuBoot(){
- if(!HOST||!await nuRefresh()||!NU.connecte) return;
+ if(portable||!HOST||!await nuRefresh()||!NU.connecte) return;
  try{const v=await nuApi('/verifier/en-place');if(v.distant>0&&v.distant>v.base) toast(`Tes classes ont été modifiées sur un autre ordinateur (${quand(v.distant)}).`,'Récupérer',nuRecover)}catch(e){}}
 
 $('#bk').onclick=()=>{
  openDlg(`<div class="dl"><h2>Sauvegarde</h2>
- <p class="mut">Sur un poste partagé, utilise ${HOST?'un dossier personnel protégé. Toute personne ayant accès à ce dossier peut retrouver tes classes.':'un profil de navigateur personnel. Les données restent dans ce profil.'}</p>
+ ${portable?`<p><b>Mode portable</b> · Dossier des classes et des copies quotidiennes<br><b>${esc(HOST.donnees)}</b></p><p class="mut">Attends le point vert puis ferme la fenêtre avant d’éjecter la clé. Les dessins et les annulations disparaissent à la fermeture. Pour exporter, choisis la clé.</p>`:`<p class="mut">Sur un poste partagé, utilise ${HOST?'un dossier personnel protégé. Toute personne ayant accès à ce dossier peut retrouver tes classes.':'un profil de navigateur personnel. Les données restent dans ce profil.'}</p>
  <section class="nub"><h3>☁️ Mon Nuage <span class="mut" style="font-weight:500;font-size:14px">apps.education.fr</span></h3><div id="nu-box" class="nubx">${nuHtml()}</div></section>
  <h3 style="margin-top:4px">Sur cet ordinateur</h3>${HOST?`<p>Tout est enregistré automatiquement dans le dossier d'En place !${HOST.cle?' (sur ta clé USB)':''} : <b>${esc(HOST.donnees)}</b>. Une copie par jour est gardée dans « sauvegardes ».</p>`:`<p>Tout est enregistré automatiquement dans ce navigateur, sur cet ordinateur : rien ne part sur Internet. Pour retrouver tes classes sur un autre poste, ou par sécurité, enregistre tes données dans un fichier de temps en temps (juste en dessous).</p>`}
+ `}
  <h3 style="margin-top:8px">📦 Emporter mes données ailleurs</h3>
- <p style="margin:0">Pour passer de ta clé USB à ton PC (ou à la version en ligne), dans un sens comme dans l'autre :</p>
- <ol class="how" style="margin:0"><li>Ici : <b>Enregistrer mes données</b>, et choisis ta clé USB (ou ton PC).</li><li>De l'autre côté : <b>Importer</b> ce fichier. Avant de remplacer quoi que ce soit, En place ! te montre lequel est le plus récent.</li></ol>
+ ${portable?`<p>Pour récupérer une classe, importe son fichier JSON. Pour une copie de secours après fermeture, copie <b>donnees/en-place.json</b> sur un support autorisé.</p>`:`<p style="margin:0">Pour passer de ta clé USB à ton PC (ou à la version en ligne), dans un sens comme dans l'autre :</p>
+ <ol class="how" style="margin:0"><li>Ici : <b>Enregistrer mes données</b>, et choisis ta clé USB (ou ton PC).</li><li>De l'autre côté : <b>Importer</b> ce fichier. Avant de remplacer quoi que ce soit, En place ! te montre lequel est le plus récent.</li></ol>`}
  <div class="row"><button id="bk-dl" class="pri">Enregistrer mes données dans un fichier</button><label class="filebtn">Importer un fichier<input type="file" id="bk-f" accept=".json,application/json"></label></div>
  ${lastExp()?`<p class="mut" style="margin:0;font-size:14px">Dernier fichier enregistré depuis ici : ${esc(quand(lastExp()))}.</p>`:''}
- <details><summary class="mut">Autre façon : copier-coller le texte des données</summary><div class="row" style="margin-top:8px"><button id="bk-cp">Copier mes données</button></div>
+ <details ${portable?'hidden':''}><summary class="mut">Autre façon : copier-coller le texte des données</summary><div class="row" style="margin-top:8px"><button id="bk-cp">Copier mes données</button></div>
  <textarea id="bk-t" rows="3" placeholder="… ou colle ici le texte copié de l'autre côté" aria-label="Texte des données"></textarea><div class="row"><button id="bk-p">Importer le texte collé</button></div></details>
  <h3 style="margin-top:8px">Repartir de zéro</h3><div class="row"><button id="bk-z" class="warn">Tout effacer et recharger l'exemple</button></div>
  <div class="row end"><button data-close>Fermer</button></div></div>`);
- $('#nu-box').onclick=e=>{const b=e.target.closest('button[data-nu]');if(b) nuAct(b.dataset.nu)};
- nuRefresh();
+ if(!portable){$('#nu-box').onclick=e=>{const b=e.target.closest('button[data-nu]');if(b) nuAct(b.dataset.nu)};
+ nuRefresh()}
  $('#bk-dl').onclick=exportData;
  $('#bk-cp').onclick=()=>copy(JSON.stringify(S));
  $('#bk-f').onchange=e=>{const f=e.target.files[0];if(!f) return;f.text().then(t=>{closeDlg();restore(t)})};
@@ -2496,14 +2517,14 @@ function start(saved){
 async function boot(){
  // Le dossier du lanceur fait foi, sauf si ce navigateur a une version plus récente (lanceur fermé pendant l'utilisation).
  let srv;
- try{srv=await hostInit()}catch(e){
+ try{srv=await hostInit();if(portable&&!HOST)throw Error('session')}catch(e){
   diskStatus('error','Impossible de lire les données');
   openDlg('<div class="dl"><h2>Lecture impossible</h2><p>Le fichier de données est inaccessible ou incomplet. Aucun changement ne sera enregistré. Vérifie le dossier donnees et ses sauvegardes avant de réessayer.</p><button id="retry-load">Réessayer</button></div>');
   $('#retry-load').onclick=()=>location.reload();return}
  // Un même port peut être réutilisé par une autre installation (clé USB, dossier neuf).
  let legacy=null;
- if(HOST){
-  try{if(localStorage.getItem(KEY+'-src')===HOST.donnees)legacy=load()}catch(e){}
+ if(HOST&&!portable){
+  try{if(appStorage.getItem(KEY+'-src')===HOST.donnees)legacy=load()}catch(e){}
   const suffix='@'+HOST.donnees;
   KEY+=suffix;UKEY+=suffix;DKEY+=suffix;EXPK+=suffix}
  loadInk();
