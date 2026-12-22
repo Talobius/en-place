@@ -2368,9 +2368,84 @@ function validBackup(d){
   (c.out==null||strings(c.out))&&(c.groups==null||Array.isArray(c.groups)&&c.groups.every(strings))&&
   (c.order==null||strings(c.order.ids)&&strings(c.order.done))))return false;
  try{norm(d);return true}catch{return false}}
-function restore(text){
- let d;try{d=JSON.parse(text)}catch(e){toast('Ce texte n\'est pas une sauvegarde valide');return}
- if(!validBackup(d)){toast('Sauvegarde incomplète ou invalide. Tes données sont conservées.');return}
+/* Outils de l’édition portable, accessibles uniquement depuis Sauvegarde. */
+function portableDialog(title,body){
+ openDlg(`<div class="dl"><h2>${title}</h2>${body}
+  <div class="row end"><button id="usb-back">Retour à Sauvegarde</button><button data-close>Fermer</button></div></div>`);
+ dlg.scrollTop=0;$('#usb-back').onclick=()=>$('#bk').click()
+}
+async function checkUpdates(){
+ portableDialog('Vérifier les mises à jour',`
+  <p>Version installée · <b>${esc(HOST.version)}</b></p>
+  <div role="status" id="usb-result">Vérification sur GitHub…</div>
+  <div class="row"><a hidden id="usb-download" class="filebtn" href="https://github.com/Talobius/en-place/releases/latest/download/En-place-Portable.zip" download rel="noreferrer">Télécharger la nouvelle version</a>
+  <button hidden id="usb-retry">Réessayer</button></div>
+  <h3>Mettre à jour sans perdre tes classes</h3>
+  <ol class="how"><li>Attends le point vert. Ferme En place ! et garde une copie de ton dossier sur un support protégé.</li>
+  <li>Décompresse le ZIP téléchargé dans un dossier séparé.</li>
+  <li>Dans ton dossier habituel, remplace uniquement <b>En place.exe</b> par le nouveau. Garde le dossier <b>donnees</b> intact.</li>
+  <li>Relance En place ! depuis ta clé et vérifie tes classes.</li></ol>`);
+ const result=$('#usb-result'),download=$('#usb-download'),retry=$('#usb-retry');
+ retry.onclick=checkUpdates;
+ try{
+  const r=await fetch(apiRoot+'version',{headers:sessionHeaders,cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error();
+  const v=await r.json();
+  result.textContent=v.newer?'La version '+v.latest+' est disponible.':'Aucune version plus récente disponible.';
+  download.hidden=!v.newer
+ }catch{
+  result.textContent='Vérification impossible. Vérifie ta connexion ou réessaie plus tard. Tu peux continuer à travailler hors ligne.';
+  retry.hidden=false
+ }
+}
+function recoverPortable(){
+ portableDialog('Récupérer mes données',`
+  <p>Choisis ton ancien dossier <b>En place portable</b> ou son sous-dossier <b>donnees</b>. Seul le fichier <b>en-place.json</b> sera lu.</p>
+  <div class="row"><button id="usb-folder" class="pri">Choisir mon ancien dossier</button></div>
+  <p>Tu peux aussi ouvrir un fichier exporté ou une copie datée dans <b>donnees/sauvegardes</b>.</p>
+  <div class="row"><label class="filebtn">Choisir une sauvegarde JSON<input type="file" id="usb-json" accept=".json,application/json"></label></div>
+  <p id="usb-error" role="alert" class="warn" hidden></p>
+  <p class="mut">Tu pourras comparer les deux versions avant de confirmer. Une copie du travail actuel sera conservée dans <b>donnees/sauvegardes/avant-recuperation.json</b> jusqu’à la prochaine récupération.</p>`);
+ const error=$('#usb-error'),folder=$('#usb-folder');
+ function fail(text){error.textContent=text;error.hidden=false}
+ async function read(file){
+  if(!file)return;
+  try{
+   if(file.size>50*1024*1024)return fail('Ce fichier dépasse 50 Mo. Choisis une autre sauvegarde.');
+   const text=await file.text();
+   if(dlg.open&&error.isConnected)restore(text,fail)
+  }catch{fail('Lecture impossible. Vérifie que le support est branché et choisis un autre fichier.')}
+ }
+ $('#usb-json').onchange=e=>read(e.target.files[0]);
+ folder.hidden=!window.showDirectoryPicker;
+ if(folder.hidden)folder.parentElement.previousElementSibling.textContent='Dans ton ancien dossier, ouvre donnees puis choisis en-place.json.';
+ folder.onclick=async()=>{
+  try{
+   let dir=await window.showDirectoryPicker({mode:'read'});
+   try{dir=await dir.getDirectoryHandle('donnees')}catch(e){if(e.name!=='NotFoundError')throw e}
+   await read(await (await dir.getFileHandle('en-place.json')).getFile())
+  }catch(e){if(e.name!=='AbortError')fail('Impossible de lire en-place.json dans ce dossier. Choisis le dossier donnees ou une sauvegarde JSON.')}
+ }
+}
+async function keepBeforeRestore(button){
+ button.disabled=true;
+ try{
+  const response=await fetch(apiRoot+'previous',{method:'PUT',headers:{...sessionHeaders,'Content-Type':'application/json'},body:JSON.stringify(S)});
+  if(!response.ok)throw Error();
+  return dlg.open&&button.isConnected
+ }catch{
+  button.disabled=false;
+  if(button.isConnected){
+   let warning=$('#usb-failure');
+   if(!warning){warning=document.createElement('p');warning.id='usb-failure';warning.setAttribute('role','alert');button.parentElement.before(warning)}
+   warning.textContent='Copie de secours impossible. Vérifie la clé et l’espace disponible. Aucune donnée remplacée.'
+  }
+  return false
+ }
+}
+function restore(text,report=toast){
+ let d;try{d=JSON.parse(text)}catch(e){report('Ce texte n\'est pas une sauvegarde valide');return}
+ if(!validBackup(d)){report('Sauvegarde incomplète ou invalide. Tes données sont conservées.');return}
  const real=x=>x.classes.filter(c=>!c.sample), desc=x=>{const L=real(x), n=L.reduce((a,c)=>a+(c.students||[]).length,0);
   return L.length?`<b>${L.length} classe${L.length>1?'s':''}</b> · ${n} élève${n>1?'s':''}<br><span class="mut">${esc(L.slice(0,6).map(c=>c.name).join(', '))}${L.length>6?'…':''}</span>`:'<span class="mut">Seulement la classe d\'exemple</span>'};
  const ft=+d._t||0,ht=+S._t||0,older=ft&&ht&&ft<ht&&real(S).length,same=ft&&ft===ht&&JSON.stringify(d)===JSON.stringify(S);
@@ -2380,7 +2455,7 @@ function restore(text){
   ${same?'<p class="ok" style="margin:0">Ce sont exactement les mêmes données que celles d\'ici.</p>':ft&&ft===ht?'<p class=warn>Même date, contenu différent. Vérifie la copie à conserver.</p>':older?'<p class="warn" style="margin:0">⚠️ <b>Le fichier est plus ancien</b> que ce qui est ici : tu perdrais les modifications faites depuis.</p>':ft&&ht&&ft>ht?'<p class="ok" style="margin:0">Le fichier est plus récent : c\'est sans doute celui que tu veux.</p>':''}
   <p class="mut" style="margin:0;font-size:14px">Les classes, plans et salles d'ici seront remplacés par ceux du fichier. Tu pourras revenir en arrière tout de suite avec « Annuler ».</p>
   <div class="row end"><button data-close>Ne rien changer</button><button class="${older?'danger':'pri'}" id="imp-ok">Remplacer par le fichier</button></div></div>`);
- $('#imp-ok').onclick=()=>{closeDlg();snap(true);S=norm(d);selRoom=null;selItem=null;pick=null;save();renderAll();toast('Données importées','Annuler',undo)}}
+ $('#imp-ok').onclick=async e=>{if(portable&&!await keepBeforeRestore(e.currentTarget))return;closeDlg();snap(true);S=norm(d);selRoom=null;selItem=null;pick=null;save();renderAll();toast('Données importées','Annuler',undo)}}
 /* ---------- Nuage (apps.education.fr), par l'intermédiaire du lanceur ---------- */
 let NU=null, nuPoll=0, nuSeen='';
 const nuApi=(p,m)=>fetch('/api/nuage'+p,{method:m||'GET',cache:'no-store',headers:{'X-Applis-Pro':'1'}}).then(r=>{if(!r.ok) throw r.status;return r.json()});
@@ -2449,20 +2524,22 @@ async function nuBoot(){
 
 $('#bk').onclick=()=>{
  openDlg(`<div class="dl"><h2>Sauvegarde</h2>
- ${portable?`<p><b>Mode portable</b> · Dossier des classes et des copies quotidiennes<br><b>${esc(HOST.donnees)}</b></p><p class="mut">Attends le point vert puis ferme la fenêtre avant d’éjecter la clé. Les dessins et les annulations disparaissent à la fermeture. Pour exporter, choisis la clé.</p>`:`<p class="mut">Sur un poste partagé, utilise ${HOST?'un dossier personnel protégé. Toute personne ayant accès à ce dossier peut retrouver tes classes.':'un profil de navigateur personnel. Les données restent dans ce profil.'}</p>
+ ${portable?`<p><b>Mode portable</b> · Version ${esc(HOST.version)}<br>Dossier des classes et des copies quotidiennes<br><b>${esc(HOST.donnees)}</b></p><p class="mut">Attends le point vert puis ferme la fenêtre avant d’éjecter la clé. Les dessins et les annulations disparaissent à la fermeture. Pour exporter, choisis la clé.</p>
+ <div class="row"><button id="usb-update">Vérifier les mises à jour</button><button class="pri" id="usb-recover">Récupérer mes données</button></div>`:`<p class="mut">Sur un poste partagé, utilise ${HOST?'un dossier personnel protégé. Toute personne ayant accès à ce dossier peut retrouver tes classes.':'un profil de navigateur personnel. Les données restent dans ce profil.'}</p>
  <section class="nub"><h3>☁️ Mon Nuage <span class="mut" style="font-weight:500;font-size:14px">apps.education.fr</span></h3><div id="nu-box" class="nubx">${nuHtml()}</div></section>
  <h3 style="margin-top:4px">Sur cet ordinateur</h3>${HOST?`<p>Tout est enregistré automatiquement dans le dossier d'En place !${HOST.cle?' (sur ta clé USB)':''} : <b>${esc(HOST.donnees)}</b>. Une copie par jour est gardée dans « sauvegardes ».</p>`:`<p>Tout est enregistré automatiquement dans ce navigateur, sur cet ordinateur : rien ne part sur Internet. Pour retrouver tes classes sur un autre poste, ou par sécurité, enregistre tes données dans un fichier de temps en temps (juste en dessous).</p>`}
  `}
- <h3 style="margin-top:8px">📦 Emporter mes données ailleurs</h3>
- ${portable?`<p>Pour récupérer une classe, importe son fichier JSON. Pour une copie de secours après fermeture, copie <b>donnees/en-place.json</b> sur un support autorisé.</p>`:`<p style="margin:0">Pour passer de ta clé USB à ton PC (ou à la version en ligne), dans un sens comme dans l'autre :</p>
+ <h3 style="margin-top:8px">${portable?"Copie de secours":"📦 Emporter mes données ailleurs"}</h3>
+ ${portable?`<p>Enregistre une copie séparée sur un support autorisé.</p>`:`<p style="margin:0">Pour passer de ta clé USB à ton PC (ou à la version en ligne), dans un sens comme dans l'autre :</p>
  <ol class="how" style="margin:0"><li>Ici : <b>Enregistrer mes données</b>, et choisis ta clé USB (ou ton PC).</li><li>De l'autre côté : <b>Importer</b> ce fichier. Avant de remplacer quoi que ce soit, En place ! te montre lequel est le plus récent.</li></ol>`}
- <div class="row"><button id="bk-dl" class="pri">Enregistrer mes données dans un fichier</button><label class="filebtn">Importer un fichier<input type="file" id="bk-f" accept=".json,application/json"></label></div>
+ <div class="row"><button id="bk-dl" class="pri">Enregistrer mes données dans un fichier</button><label class="filebtn" ${portable?"hidden":""}>Importer un fichier<input type="file" id="bk-f" accept=".json,application/json"></label></div>
  ${lastExp()?`<p class="mut" style="margin:0;font-size:14px">Dernier fichier enregistré depuis ici : ${esc(quand(lastExp()))}.</p>`:''}
  <details ${portable?'hidden':''}><summary class="mut">Autre façon : copier-coller le texte des données</summary><div class="row" style="margin-top:8px"><button id="bk-cp">Copier mes données</button></div>
  <textarea id="bk-t" rows="3" placeholder="… ou colle ici le texte copié de l'autre côté" aria-label="Texte des données"></textarea><div class="row"><button id="bk-p">Importer le texte collé</button></div></details>
  <h3 style="margin-top:8px">Repartir de zéro</h3><div class="row"><button id="bk-z" class="warn">Tout effacer et recharger l'exemple</button></div>
  <div class="row end"><button data-close>Fermer</button></div></div>`);
- if(!portable){$('#nu-box').onclick=e=>{const b=e.target.closest('button[data-nu]');if(b) nuAct(b.dataset.nu)};
+ if(portable){$('#usb-update').onclick=checkUpdates;$('#usb-recover').onclick=recoverPortable;dlg.scrollTop=0}
+ else{$('#nu-box').onclick=e=>{const b=e.target.closest('button[data-nu]');if(b) nuAct(b.dataset.nu)};
  nuRefresh()}
  $('#bk-dl').onclick=exportData;
  $('#bk-cp').onclick=()=>copy(JSON.stringify(S));

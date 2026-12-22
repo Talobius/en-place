@@ -6,9 +6,13 @@
 
 ## Clé USB
 
-[**Télécharger l’édition portable Windows**](https://github.com/Talobius/en-place/releases/latest/download/En-place-Portable.zip). Décompressez le dossier sur la clé, lancez **En place.exe** depuis celle-ci et vérifiez la mention **Portable**. Pour reprendre des classes, utilisez **Sauvegarde → Importer un fichier**. Attendez le point vert, fermez la fenêtre puis éjectez la clé.
+[**Télécharger l’édition portable Windows**](https://github.com/Talobius/en-place/releases/latest/download/En-place-Portable.zip). Décompressez le dossier sur la clé, lancez **En place.exe** depuis celle-ci et vérifiez la mention **Portable**. Pour reprendre des classes, utilisez **Sauvegarde → Récupérer mes données**. Attendez le point vert, fermez la fenêtre puis éjectez la clé.
 
 Les classes et les sauvegardes quotidiennes sont à côté du lanceur. Cette édition ne synchronise rien et lance Chrome ou Edge avec un profil temporaire sur le même support. Les dessins et les annulations sont temporaires. Les JSON sont en clair. Protégez la clé et gardez une copie séparée. Les traces système, le presse-papiers, les impressions, les exports volontaires et les données des anciennes versions ne sont pas effacés.
+
+Dans Sauvegarde, « Vérifier les mises à jour » consulte GitHub uniquement au clic, sans envoyer les classes. Si une version est disponible, télécharge le ZIP, attends le point vert, ferme En place ! et sauvegarde ton dossier. Décompresse le ZIP à part. Remplace uniquement En place.exe dans ton dossier habituel. Garde le dossier donnees.
+
+« Récupérer mes données » accepte un ancien dossier ou une sauvegarde JSON. Compare les classes et les dates avant de confirmer. La copie précédant la dernière récupération est dans donnees/sauvegardes/avant-recuperation.json.
 
 ## Démarrer avec l’édition classique
 

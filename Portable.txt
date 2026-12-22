@@ -1,8 +1,11 @@
-EN PLACE ! 1.4.0 · ÉDITION PORTABLE POUR WINDOWS
+EN PLACE ! 1.5.0 · ÉDITION PORTABLE POUR WINDOWS
 
 Décompresse tout le dossier sur ta clé. Lance En place.exe depuis la clé.
 Chrome ou Edge doit être installé. Aucun compte ni Internet nécessaire.
-Dans Sauvegarde, vérifie le dossier et importe éventuellement ton fichier JSON.
+Dans Sauvegarde, « Vérifier les mises à jour » consulte GitHub uniquement au clic, sans envoyer les classes. Si une version est disponible, télécharge le ZIP, attends le point vert, ferme En place ! et sauvegarde ton dossier. Décompresse le ZIP à part. Remplace uniquement En place.exe dans ton dossier habituel. Garde le dossier donnees.
+
+« Récupérer mes données » accepte un ancien dossier ou une sauvegarde JSON. Compare les classes et les dates avant de confirmer. La copie précédant la dernière récupération est dans donnees/sauvegardes/avant-recuperation.json.
+
 Les données sont dans donnees/en-place.json et les copies quotidiennes dans
 donnees/sauvegardes. Garde une sauvegarde séparée sur un support autorisé.
 

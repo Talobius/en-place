@@ -15,8 +15,8 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly: AssemblyTitle("En place !")]
 [assembly: AssemblyProduct("En place !")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 static class Paths
 {
@@ -100,6 +100,29 @@ sealed class Server
     static void SendText(HttpListenerResponse res, int code, string type, string text) { Send(res, code, type, new UTF8Encoding(false).GetBytes(text)); }
     static string Js(string s) { return "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\""; }
 
+    // Seule requête de mise à jour, déclenchée par le bouton de la session portable.
+    static string CheckVersion()
+    {
+        ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
+        var request = (HttpWebRequest)WebRequest.Create("https://api.github.com/repos/Talobius/en-place/releases/latest");
+        request.UserAgent = "En-place-Portable";
+        request.Timeout = request.ReadWriteTimeout = 7000;
+        var json = new JavaScriptSerializer();
+        using (var response = request.GetResponse())
+        using (var reader = new StreamReader(response.GetResponseStream()))
+        {
+            var release = (Dictionary<string,object>)json.DeserializeObject(reader.ReadToEnd());
+            string tag = (string)release["tag_name"];
+            Version latest;
+            if (!Regex.IsMatch(tag, @"^v[0-9]+\.[0-9]+\.[0-9]+$") || !Version.TryParse(tag.Substring(1), out latest))
+                throw new InvalidDataException();
+            var assets = (object[])release["assets"];
+            if (!assets.Cast<Dictionary<string,object>>().Any(a => (string)a["name"] == "En-place-Portable.zip" &&
+                    (string)a["state"] == "uploaded")) throw new InvalidDataException();
+            return json.Serialize(new { latest = latest.ToString(), newer = latest > Assembly.GetExecutingAssembly().GetName().Version });
+        }
+    }
+
     void Handle(HttpListenerContext ctx)
     {
         var req = ctx.Request; var res = ctx.Response;
@@ -112,8 +135,30 @@ sealed class Server
                 res.Headers["Referrer-Policy"] = "no-referrer";
                 if (path.StartsWith("/api/"))
                 {
-                    if (req.Headers["X-Portable"] != Paths.Session ||
-                        (path != "/api/portable/info" && path != "/api/portable/data/en-place"))
+                    if (req.Headers["X-Portable"] != Paths.Session)
+                    { SendText(res,403,"text/plain","Session fermée"); return; }
+                    if (path == "/api/portable/version" && req.HttpMethod == "GET")
+                    {
+                        try { SendText(res,200,"application/json",CheckVersion()); }
+                        catch { SendText(res,503,"text/plain","Vérification indisponible"); }
+                        return;
+                    }
+                    if (path == "/api/portable/previous" && req.HttpMethod == "PUT")
+                    {
+                        using (var ms = new MemoryStream())
+                        {
+                            req.InputStream.CopyTo(ms);
+                            if (ms.Length == 0 || ms.Length > 50*1024*1024) { SendText(res,400,"text/plain","taille"); return; }
+                            lock (writeLock)
+                            {
+                                string folder = Registre.Web[0].Backups;
+                                Directory.CreateDirectory(folder);
+                                ReplaceFile(Path.Combine(folder, "avant-recuperation.json"), ms.ToArray());
+                            }
+                        }
+                        SendText(res,200,"application/json","{}"); return;
+                    }
+                    if (path != "/api/portable/info" && path != "/api/portable/data/en-place")
                     { SendText(res,403,"text/plain","Session fermée"); return; }
                     path = path.Replace("/api/portable/", "/api/");
                 }
@@ -127,7 +172,7 @@ sealed class Server
                 if (qui == null && req.UrlReferrer != null) qui = req.UrlReferrer.AbsolutePath.Trim('/').Split('/')[0];
                 var wa = Registre.Par(qui ?? "") ?? Registre.Web.FirstOrDefault();
                 SendText(res, 200, "application/json; charset=utf-8",
-                    "{\"app\":\"applis-pro\",\"donnees\":" + Js(wa != null ? wa.Data : Paths.Root) + ",\"cle\":" + (Paths.Removable ? "true" : "false") + "}");
+                    "{\"app\":\"applis-pro\",\"donnees\":" + Js(wa != null ? wa.Data : Paths.Root) + ",\"version\":" + Js(Assembly.GetExecutingAssembly().GetName().Version.ToString(3)) + ",\"cle\":" + (Paths.Removable ? "true" : "false") + "}");
             }
             else if (path == "/api/nuage" || path.StartsWith("/api/nuage/"))
             {
@@ -232,11 +277,16 @@ sealed class Server
                 var old = Directory.GetFiles(app.Backups, name + "-*.json").OrderByDescending(f => f).Skip(30);
                 foreach (var f in old) { try { File.Delete(f); } catch { } }
             }
-            string tmp = file + ".tmp";
-            File.WriteAllBytes(tmp, body);
-            if (File.Exists(file)) File.Replace(tmp, file, null);
-            else File.Move(tmp, file);
+            ReplaceFile(file,body);
         }
+    }
+
+    static void ReplaceFile(string file, byte[] body)
+    {
+        string tmp = file + ".tmp";
+        File.WriteAllBytes(tmp, body);
+        if (File.Exists(file)) File.Replace(tmp, file, null);
+        else File.Move(tmp, file);
     }
 }
 
