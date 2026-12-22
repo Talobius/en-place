@@ -6,7 +6,7 @@
 
 ## Clé USB
 
-[**Télécharger l’édition portable Windows**](https://craiebox.fr/En-place-Portable-1.3.0.zip). Décompressez le dossier sur la clé, lancez **En place.exe** depuis celle-ci et vérifiez la mention **Portable**. Pour reprendre des classes, utilisez **Sauvegarde → Importer un fichier**. Attendez le point vert, fermez la fenêtre puis éjectez la clé.
+[**Télécharger l’édition portable Windows**](https://github.com/Talobius/en-place/releases/latest/download/En-place-Portable.zip). Décompressez le dossier sur la clé, lancez **En place.exe** depuis celle-ci et vérifiez la mention **Portable**. Pour reprendre des classes, utilisez **Sauvegarde → Importer un fichier**. Attendez le point vert, fermez la fenêtre puis éjectez la clé.
 
 Les classes et les sauvegardes quotidiennes sont à côté du lanceur. Cette édition ne synchronise rien et lance Chrome ou Edge avec un profil temporaire sur le même support. Les dessins et les annulations sont temporaires. Les JSON sont en clair. Protégez la clé et gardez une copie séparée. Les traces système, le presse-papiers, les impressions, les exports volontaires et les données des anciennes versions ne sont pas effacés.
 
@@ -26,17 +26,17 @@ Depuis les sources du dépôt, vous pouvez aussi ouvrir **index.html** directeme
 | --- | --- |
 | **Salles** | Réglez les dimensions en centimètres. Ajoutez tables, îlots, bureau, portes et fenêtres. Activez **Grille** pour afficher des points tous les 20 cm et des repères chaque mètre. |
 | **Élèves** | Importez un export Pronote ou collez une liste avec un élève par ligne. Vérifiez l’aperçu, puis indiquez les contraintes utiles au placement. |
-| **Plan de classe** | Choisissez la salle, lancez le placement et faites glisser un élève sur un autre pour les échanger. Un double-clic épingle une place pour le prochain placement. |
+| **Plan de classe** | Choisissez la salle, cliquez sur **Placer** (cochez « Nouveaux voisins » pour éviter les places et les voisins d’avant) et faites glisser un élève sur un autre pour les échanger. Un double-clic épingle une place pour le prochain placement. |
 | **Hasard** | Décochez les absents du jour avant de lancer la roue, de former les groupes ou de générer un ordre de passage. |
 | **Projection** | Combinez minuteur, consignes, signal de classe, groupes et tirage au sort. Utilisez le plein écran pour la classe. |
 
-Pour montrer le plan aux élèves, utilisez **Projeter**. Les repères réservés au professeur sont masqués dans cette vue et à l’impression. Pour créer un PDF, choisissez **Imprimer / PDF** puis la destination PDF de votre navigateur.
+Pour montrer le plan aux élèves, utilisez **Projeter** : il s’affiche toujours dans leur sens, tableau en haut. Les repères réservés au professeur sont masqués dans cette vue et à l’impression. Pour créer un PDF, choisissez **Imprimer / PDF** puis la destination PDF de votre navigateur.
 
 ## En cours
 
 - **Changement de salle** — Ouvrez le plan déjà préparé pour cette salle ou créez-en un pour garder les places et les épingles du premier. « Remplacer le plan actuel » relance le placement.
 - **Élève en retard** — Cochez sa présence dans Hasard. Si les groupes sont déjà formés, l’élève apparaît dans « À répartir ». Glissez son prénom sur un groupe ou cliquez dessus pour choisir. Dans l’ordre de passage, « Ajouter à la fin » conserve les passages déjà effectués.
-- **Fin de projection** — Les repères et règles individuels restent masqués en fermant le plan projeté. Après avoir coupé la projection, utilisez « Afficher les infos prof » pour les retrouver.
+- **Fin de projection** — Les repères et règles individuels restent masqués en fermant le plan projeté. Après avoir coupé la projection, cliquez sur « Infos prof » pour les retrouver. Ils sont aussi masqués à chaque ouverture de l’appli.
 - **Entre deux cours** — Le tableau reste commun aux classes. « Vider le tableau » retire les modules et les dessins et arrête les minuteurs après confirmation. Les groupes, les plans et les classes sont conservés.
 
 ## Raccourcis utiles

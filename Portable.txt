@@ -1,4 +1,4 @@
-EN PLACE ! 1.3.0 · ÉDITION PORTABLE POUR WINDOWS
+EN PLACE ! 1.4.0 · ÉDITION PORTABLE POUR WINDOWS
 
 Décompresse tout le dossier sur ta clé. Lance En place.exe depuis la clé.
 Chrome ou Edge doit être installé. Aucun compte ni Internet nécessaire.

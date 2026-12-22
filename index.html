@@ -301,6 +301,8 @@ main.full{padding:0;max-width:none}
 .step input{width:64px;min-height:40px;border:0;text-align:center;font:700 22px var(--fh);padding:0;-moz-appearance:textfield;appearance:textfield}
 .step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .step input:focus{box-shadow:none}
+.gfl{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.step input:invalid{color:var(--red)}
 .gsum{font-weight:600;color:var(--accD);background:var(--accS);padding:6px 12px;border-radius:10px}
 .grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .grp-c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);border-top:4px solid var(--gc,var(--acc))}
@@ -514,6 +516,8 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
 .marquee{position:fixed;pointer-events:none;background:#2563eb20;border:1.5px solid #2563eb;z-index:500}
 #board .w.zoomed{inset:2%!important;width:96%!important;height:96%!important;z-index:999999!important}
 #board .w.zoomed .w-rs{display:none}
+.zi{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.zi-r,.w.zoomed .zi-a{display:none}.w.zoomed .zi-r{display:inline}
 #board .zoomed .gw .grps{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
 #board .zoomed .gw ul{font-size:clamp(18px,4cqh,32px)}
 @media(hover:hover){
@@ -561,7 +565,14 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
 #rm-alert{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:15;pointer-events:none;background:#fff2da;border:1px solid #d67d1e;border-radius:12px;padding:3px 9px;color:#85340d;font-weight:700;font-size:13px}
 .ed .it.overlap:not(.round),.ed .it.overlap .disc{box-shadow:inset 0 0 0 3px #be4117,0 0 0 2px #fff0cd}
 
-#pl-private{justify-self:start;color:var(--mut);font-size:14px}
+/* Placer et ses options */
+.acts{display:inline-flex;align-items:center;gap:4px 14px;padding:3px 14px 3px 3px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.acts .ck{min-height:36px;white-space:nowrap;font-weight:600}
+.inf{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.inf svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inf[aria-pressed=true]{background:var(--accS);border-color:var(--acc);color:var(--accD)}
+.inf[aria-pressed=true] .inf-x{display:none}
+@media(max-width:600px){.acts{flex-wrap:wrap}}
 #gr-out .hint{margin:8px 0}
 .stu .tg[aria-pressed=true]{border:2px solid var(--acc)}
 @media(max-width:1180px){
@@ -595,32 +606,29 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
     <label class="fld">Plan <select id="pl-sel"></select></label>
     <button id="pl-new">Nouveau plan</button>
     <button id="pl-ren">Renommer</button>
-    <button id="pl-del" class="warn">Supprimer</button>
+    <button id="pl-del" class="warn">Supprimer le plan</button>
     <label class="fld">Salle <select id="pl-room"></select></label>
     <span class="sp"></span>
     <button id="pl-proj">Projeter</button>
     <button id="pl-print">Imprimer / PDF</button>
   </div>
   <div class="bar">
-    <button id="pl-auto" class="pri">Placer selon les règles</button>
-    <button id="pl-swap" title="Nouveau placement selon les règles, en évitant les mêmes voisins et les mêmes places qu'avant">Changer les places</button>
-    <button id="pl-rand">Tout au hasard</button>
-    <button id="pl-clear">Vider</button>
+    <div class="acts" role="group" aria-label="Placer les élèves"><button id="pl-auto" class="pri" title="Nouveau placement. Les élèves épinglés ne bougent pas.">Placer</button><label class="ck" title="Évite de remettre les mêmes voisins et les mêmes places qu'avant"><input type="checkbox" id="pl-mix"> Nouveaux voisins</label><label class="ck" data-prof hidden title="Décoché : les places sont tirées au hasard, sans tenir compte de tes règles"><input type="checkbox" id="pl-rules" checked> Suivre mes règles</label></div>
+    <button id="pl-clear">Vider les places</button>
     <input type="search" id="pl-find" placeholder="Trouver un élève" aria-label="Trouver un élève"><small id="found-count" aria-live="polite"></small>
     <button id="pl-lock" disabled>Épingler</button>
     <span class="sp"></span>
     <div class="seg2" id="pl-flip" role="group" aria-label="Sens du plan"><button data-v="desk" title="Comme tu vois la classe depuis ton bureau : tableau en bas">Vue prof</button><button data-v="st" title="Comme les élèves voient la salle : tableau en haut">Vue élèves</button></div>
-    <button id="pl-info" aria-pressed="true" title="Icônes de profil et contours rouges : à masquer avant de montrer cet écran aux élèves. Projeter et Imprimer ne les montrent jamais.">Infos prof</button>
+    <button class="inf" data-info></button>
     <select id="pl-names" aria-label="Affichage des noms" title="Prénoms : avec l'initiale du nom quand deux élèves ont le même prénom"><option value="auto">Prénoms</option><option value="first">Sans initiale</option><option value="full">Noms complets</option></select>
   </div>
   <p class="sample" id="pl-sample" hidden>Classe d'exemple aux noms inventés : remplace-la avec le menu de la classe, en haut à gauche (« Importer depuis Pronote »).</p>
   <div class="pw">
     <div class="stage pl" id="pl-stage"></div>
     <aside class="side">
-      <button class="ghost" hidden id="pl-private">Afficher les infos prof</button>
       <section><h2>Non placés <span id="pl-nb" class="cnt"></span></h2><div id="pl-pool" class="pool"></div><button id="pl-fill" class="pri" hidden style="margin-top:10px">Les mettre aux places libres</button></section>
-      <section><h2>Règles</h2><div id="pl-rep"></div></section>
-      <section id="pl-leg"><details><summary>Repères (infos prof)</summary><div class="leg" id="pl-legc"></div></details></section>
+      <section hidden><h2>Règles</h2><div id="pl-rep"></div></section>
+      <section id="pl-leg" hidden><details><summary>Repères</summary><div class="leg" id="pl-legc"></div></details></section>
       <p class="hint">Glisse un élève sur une place : s'il y a déjà quelqu'un, ils échangent. Tu peux aussi cliquer sur un élève puis sur une place. Double-clic sur un élève (ou « Épingler ») : il ne bouge plus quand tu relances le placement.</p>
     </aside>
   </div>
@@ -666,10 +674,11 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
       </div>
       <div id="hz-grp" class="hzp" hidden>
         <form id="gr-f" class="grf">
-          <div class="gsz"><div class="seg2" id="gr-mode" role="group" aria-label="Choisir"><button type="button" data-m="n" aria-pressed="true">Nombre de groupes</button><button type="button" data-m="s" aria-pressed="false">Élèves par groupe</button></div>
-            <div class="step"><button type="button" data-d="-1" aria-label="Un de moins">−</button><input type="number" id="gr-v" min="1" max="30" value="4" aria-label="Nombre de groupes"><button type="button" data-d="1" aria-label="Un de plus">+</button></div>
+          <div class="gsz"><div class="gfl"><div class="step" data-m="n"><button type="button" data-d="-1" aria-label="Un groupe de moins">−</button><input type="number" id="gr-n" min="1" max="60" step="1" required value="4" aria-label="Nombre de groupes"><button type="button" data-d="1" aria-label="Un groupe de plus">+</button></div><label for="gr-n">groupes</label></div>
+            <span class="mut">ou</span>
+            <div class="gfl"><div class="step" data-m="s"><button type="button" data-d="-1" aria-label="Un élève par groupe de moins">−</button><input type="number" id="gr-s" min="1" max="60" step="1" required value="7" aria-label="Élèves par groupe"><button type="button" data-d="1" aria-label="Un élève par groupe de plus">+</button></div><label for="gr-s">élèves par groupe</label></div>
             <span id="gr-sum" class="gsum" aria-live="polite"></span></div>
-          <div class="row"><label class="ck"><input type="checkbox" id="gr-sep" checked> Séparer les élèves à ne pas mettre ensemble</label><label class="ck"><input type="checkbox" id="gr-mot" checked> Répartir les moteurs</label><label class="ck"><input type="checkbox" id="gr-bav" checked> Répartir les bavards</label><label class="ck"><input type="checkbox" id="gr-mix"> Mélanger filles et garçons</label></div>
+          <div class="row"><label class="ck"><input type="checkbox" id="gr-mix"> Mélanger filles et garçons</label><label class="ck" data-prof hidden><input type="checkbox" id="gr-sep" checked> Séparer les élèves à ne pas mettre ensemble</label><label class="ck" data-prof hidden><input type="checkbox" id="gr-mot" checked> Répartir les moteurs</label><label class="ck" data-prof hidden><input type="checkbox" id="gr-bav" checked> Répartir les bavards</label><button type="button" class="inf" data-info></button></div>
           <div class="row"><button class="pri">Former les groupes</button><button type="button" id="gr-proj">Projeter</button><button type="button" id="gr-copy">Copier</button><button type="button" id="gr-board">Ajouter à la projection</button></div>
         </form>
         <div id="gr-out"></div>
@@ -859,6 +868,7 @@ function mini(r){
  return s+'</svg>'}
 
 /* ---------- état ---------- */
+let infoOn=false;
 let S=null, cur='plan', pick=null, selRoom=null, selItem=null, selOp=null, hzTab='roue';
 const undoStack=[];let UKEY='en-place-v1-annuler';
 /* Historique d'Annuler gardé dans ce navigateur : il ne sert que si les données n'ont pas changé ailleurs depuis (même horodatage). */
@@ -1080,6 +1090,8 @@ function anneal(C,occAt,mov,iters){
 function fillFree(c,p){const keep=p.locked.slice();p.locked=Object.keys(p.assign);autoPlace(c,p);p.locked=keep.filter(k=>p.assign[k])}
 function autoPlace(c,p,rand,mix){
  const C=ctx(c,p);cleanPlan(C,p);
+ // Au hasard mais avec de nouveaux voisins : aucune règle, seulement les voisins et les places à éviter.
+ if(rand&&mix){C.R={};C.pairs=[];C.occ=C.occ.map(o=>o.st?{...o,st:{...o.st,rank:'',alone:false}}:o);rand=false}
  if(mix){C.avoid=mix.avoid;C.prev=C.seats.map(s=>mix.prev[s.key]||null)}
  const locked=new Set(p.locked), N=C.N;let best=null,bc=Infinity;
  for(let t=0;t<(rand?1:4);t++){
@@ -1100,7 +1112,7 @@ function renderRoom(el,r,o){
  const cs=getComputedStyle(el), cw=(o.width||el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))-14;
  let ox=0,oy=0,RW=r.w,RH=r.h;
  if(o.crop){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(const it of r.items){if(it.kind==='desk') continue;const g=geom(it);x0=Math.min(x0,it.x);y0=Math.min(y0,it.y);x1=Math.max(x1,it.x+g.w);y1=Math.max(y1,it.y+g.h)}
+  for(const it of r.items){if(it.kind==='desk'&&!o.desk) continue;const g=geom(it);x0=Math.min(x0,it.x);y0=Math.min(y0,it.y);x1=Math.max(x1,it.x+g.w);y1=Math.max(y1,it.y+g.h)}
   if(x0<1e9){ox=Math.max(0,x0-40);oy=Math.max(0,y0-55);RW=Math.min(r.w,x1+40)-ox;RH=Math.min(r.h,y1+50)-oy}}
  const pw=o.crop?0:24, ph=o.crop?0:34;   // place pour les murs et le tableau (en cm)
  let k=Math.min(cw/(RW+pw),(o.maxH||1e9)/(RH+ph),o.maxK||1.8);k=Math.max(k,o.minK||.5);
@@ -1118,7 +1130,7 @@ function renderRoom(el,r,o){
   if(w<6||hh<6) continue;
   const sd=fl?OPP[SIDE[q.wall]]:SIDE[q.wall];
   h+=`<div class="wall ${q.k} ${sd}${o.mode==='edit'?' op':''}${o.selOp===q.id?' sel':''}" data-op="${q.id}" style="${F(x,y,w,hh)};--dl:${Math.min(q.len,140)*k}px"><span>${q.k==='door'?'Porte':'Fenêtres'}</span></div>`}
- for(const it of r.items){const g=geom(it);if(o.crop&&it.kind==='desk') continue;
+ for(const it of r.items){const g=geom(it);if(o.crop&&it.kind==='desk'&&!o.desk) continue;
   let sx=kx, pos=F(it.x-ox,it.y-oy,g.w,g.h);
   if(g.a){sx=Math.min((k+kx)/2,k*1.3);const cx=it.x-ox+g.w/2, cy=it.y-oy+g.h/2;pos=`left:${(fl?RW-cx:cx)*kx-g.iw*sx/2}px;top:${(fl?RH-cy:cy)*k-g.ih*sx/2}px;width:${g.iw*sx}px;height:${g.ih*sx}px;transform:rotate(45deg)`}
   const chq=(((it.rot||0)-(it.rot||0)%90)/90+(fl?2:0))%4;
@@ -1180,7 +1192,7 @@ function renderHeader(){
 /* menu des classes */
 function menuHtml(){
  return (S.classes.length?'<div class="lb">Mes classes</div>':'')+S.classes.map(c=>`<button role="menuitemradio" aria-checked="${c.id===S.classId}" class="${c.id===S.classId?'on':''}" data-cid="${c.id}"><i class="dot" style="--c:${c.col}"></i>${esc(c.name)}<small>${c.students.length} élève${c.students.length>1?'s':''}</small></button>`).join('')+(S.classes.length?'<hr>':'')
- +'<button role="menuitem" data-act="new"><span class="mi">＋</span>Nouvelle classe</button><button role="menuitem" data-act="pronote"><span class="mi">⇣</span>Importer depuis Pronote</button><button role="menuitem" data-act="manage"><span class="mi">✎</span>Renommer, supprimer, couleurs…</button>'}
+ +'<button role="menuitem" data-act="new"><span class="mi">+</span>Nouvelle classe</button><button role="menuitem" data-act="pronote"><span class="mi">⇣</span>Importer depuis Pronote</button><button role="menuitem" data-act="manage"><span class="mi">✎</span>Renommer, supprimer, couleurs…</button>'}
 function toggleMenu(on){const m=$('#cls-menu');on=on??m.hidden;if(on) m.innerHTML=menuHtml();m.hidden=!on;$('#cls-btn').setAttribute('aria-expanded',on);if(on)($('button.on',m)||$('button',m))?.focus()}
 $('#cls-btn').onclick=e=>{e.stopPropagation();toggleMenu()};
 $('#cls-menu').onclick=e=>{const b=e.target.closest('button');if(!b) return;toggleMenu(false);
@@ -1197,7 +1209,7 @@ function classesDlg(){
  <p class="mut">Clique sur la pastille pour changer la couleur, sur le nom pour le modifier.</p>
  ${S.classes.length?'':'<p><b>Aucune classe pour l\'instant.</b></p>'}
  <div class="cll">${S.classes.map(c=>`<div class="clr" data-cid="${c.id}"><button class="sw" style="--c:${c.col}" data-a="col" title="Changer la couleur" aria-label="Changer la couleur de ${esc(c.name)}"></button><input value="${esc(c.name)}" data-a="name" aria-label="Nom de la classe" autocomplete="off"><span class="mut">${c.students.length} élève${c.students.length>1?'s':''}</span><button data-a="open"${c.id===S.classId?' class="on"':''}>${c.id===S.classId?'Ouverte':'Ouvrir'}</button><button data-a="del" class="warn" aria-label="Supprimer ${esc(c.name)}">Supprimer</button></div>`).join('')}</div>
- <div class="row"><button class="pri" data-a="new">＋ Nouvelle classe</button><button data-a="pronote">Importer depuis Pronote</button><button data-a="printall"${S.classes.length?'':' disabled'}>Imprimer tous les plans</button><span class="sp"></span><button data-close>Fermer</button></div></div>`,'wide');
+ <div class="row"><button class="pri" data-a="new">+ Nouvelle classe</button><button data-a="pronote">Importer depuis Pronote</button><button data-a="printall"${S.classes.length?'':' disabled'}>Imprimer tous les plans</button><span class="sp"></span><button data-close>Fermer</button></div></div>`,'wide');
  const box=$('.dl',dlg);
  box.onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b) return;const id=b.closest('[data-cid]')?.dataset.cid, c=S.classes.find(x=>x.id===id), a=b.dataset.a;
   if(a==='new') return importDlg('new');
@@ -1219,10 +1231,9 @@ function renderPlan(){
  $('#pl-room').innerHTML=S.rooms.map(x=>`<option value="${x.id}"${x.id===r.id?' selected':''}>${esc(x.name)}</option>`).join('');
  $('#pl-del').disabled=c.plans.length<2;
  setSeg($('#pl-flip'),S.ui.flip);
- $('#pl-info').setAttribute('aria-pressed',S.ui.info);$('#pl-names').value=S.ui.names;
- $('#pl-sample').hidden=!c.sample;$('#pl-leg').hidden=!S.ui.info;
- $('#pl-rep').parentElement.hidden=!S.ui.info;
- $('#pl-private').hidden=S.ui.info;
+ $('#pl-names').value=S.ui.names;$('#pl-mix').checked=S.ui.mix!==false;
+ $('#pl-sample').hidden=!c.sample;$('#pl-leg').hidden=!infoOn;
+ $('#pl-rep').parentElement.hidden=!infoOn;
  const C=ctx(c,p);lastCtx=C;const occAt=cleanPlan(C,p), ev=evaluate(C,occAt,true);
  const strong=[],seen=new Set();let prefs=0;
  for(const i of ev.iss){if(i.l>=2){if(!seen.has(i.t)){seen.add(i.t);strong.push(i)}}else if(i.l===1) prefs++}
@@ -1230,7 +1241,7 @@ function renderPlan(){
  const names=namer(c), occ=new Map(c.students.map(s=>[s.id,s]));
  const stage=$('#pl-stage'), top=stage.getBoundingClientRect().top+scrollY;
  if(pick?.key&&!p.assign[pick.key]) pick=null;
- renderRoom(stage,r,{mode:'plan',flip:S.ui.flip,assign:p.assign,locked:new Set(p.locked),names,info:S.ui.info,bad,selKey:pick?.key,occ,maxH:Math.max(420,innerHeight-top-24)});
+ renderRoom(stage,r,{mode:'plan',flip:S.ui.flip,assign:p.assign,locked:new Set(p.locked),names,info:infoOn,bad,selKey:pick?.key,occ,maxH:Math.max(420,innerHeight-top-24)});
  const placed=new Set(Object.values(p.assign)), pool=C.occ.filter(o=>!placed.has(o.id));
  $('#pl-nb').textContent=pool.length?'('+pool.length+')':'';
  $('#pl-pool').parentElement.hidden=!pool.length&&!pick?.key;
@@ -1241,7 +1252,7 @@ function renderPlan(){
  if(C.occ.length>usable) rep+=`<p class="warn" style="font-weight:700">Il manque ${C.occ.length-usable} place${C.occ.length-usable>1?'s':''} dans cette salle.</p>`;
  rep+=strong.length?`<ul class="iss">${strong.map(i=>`<li class="${i.l===3?'s':'f'}">${esc(i.t)}</li>`).join('')}</ul>`:'<p class="ok">Les règles strictes et fortes sont toutes respectées.</p>';
  if(prefs) rep+=`<p class="mut" style="font-size:14px;margin-top:6px">${prefs} préférence${prefs>1?'s':''} non satisfaite${prefs>1?'s':''} (normal si la salle est pleine).</p>`;
- $('#pl-rep').innerHTML=S.ui.info?rep:'';
+ $('#pl-rep').innerHTML=infoOn?rep:'';
  $('#pl-legc').innerHTML=TAGS.map(t=>`<span><b>${t[2]}</b>${t[1]}</span>`).join('')+`<span><b>${RK_IC}</b>Rang imposé</span><span><b>📌</b>Épinglé</span><span><i class="adp" style="--k:1.25;margin-right:2px">PAP</i>Suivi (PAP, PPRE, PPS, ULIS)</span><span><i class="adp med" style="--k:1.25;margin-right:2px">PAI</i>Besoin médical (PAI)</span><span><i class="bx"></i>Contour rouge : règle non tenue</span>`;
  findStudent();
  $$('#pl-rep .iss li').forEach((el,i)=>{
@@ -1308,27 +1319,37 @@ $('#pl-room').onchange=e=>{
   if(other){c.planId=other.id;save();renderPlan();return}
   newPlan(target)}};
 
-$('#pl-auto').onclick=()=>{const c=cls(), p=plan(c);snap();const miss=autoPlace(c,p);save();renderPlan();toast(miss?`Il manque ${miss} place(s) dans la salle.`:p.locked.length?'Nouveau placement : les élèves épinglés n\'ont pas bougé.':'Nouveau placement calculé.')};
 // Nouvelles places : les règles d'abord, puis le moins possible de voisins et de places déjà eus.
 function neighbours(c,p){const C=ctx(c,p), occAt=fromAssign(C,p), set=new Set();
  for(const [i,j] of C.sidePairs){const a=occAt[i], b=occAt[j];if(a<0||b<0||!C.occ[a].st||!C.occ[b].st) continue;const x=C.occ[a].id, y=C.occ[b].id;set.add(x+'|'+y);set.add(y+'|'+x)}
  return set}
-$('#pl-swap').onclick=()=>{const c=cls(), p=plan(c);
- if(!Object.keys(p.assign).length){$('#pl-auto').click();return}
- snap();const avoid=neighbours(c,p), prev={...p.assign};autoPlace(c,p,false,{avoid,prev});
- const now=neighbours(c,p);let kept=0;now.forEach(k=>{if(avoid.has(k)) kept++});kept/=2;
- const same=Object.entries(p.assign).filter(([k,v])=>prev[k]===v&&!p.locked.includes(k)).length;
+$('#pl-auto').onclick=()=>{
+ const c=cls(), p=plan(c), had=Object.keys(p.assign).some(k=>!p.locked.includes(k)), rand=!$('#pl-rules').checked, mix=$('#pl-mix').checked&&had;
+ snap();const avoid=mix?neighbours(c,p):null, prev={...p.assign}, miss=autoPlace(c,p,rand,mix?{avoid,prev}:null);
  save();renderPlan();
- toast(kept||same?`Nouvelles places. ${kept?kept+' paire'+(kept>1?'s':'')+' de voisins gardée'+(kept>1?'s':'')+' (à cause des règles)':''}${kept&&same?', ':''}${same?same+' élève'+(same>1?'s':'')+' à la même place':''}.`:'Nouvelles places : tout le monde a de nouveaux voisins.','Annuler',undo)};
-$('#pl-rand').onclick=()=>{const c=cls(), p=plan(c);snap();autoPlace(c,p,true);save();renderPlan();toast('Placement tiré au hasard, sans les règles.')};
+ if(miss){toast(`Il manque ${miss} place(s) dans la salle.`);return}
+ if(!mix){toast(p.locked.length?'Nouveau placement : les élèves épinglés n\'ont pas bougé.':'Nouveau placement.','Annuler',undo);return}
+ let kept=0;neighbours(c,p).forEach(k=>{if(avoid.has(k)) kept++});kept/=2;
+ const same=Object.entries(p.assign).filter(([k,v])=>prev[k]===v&&!p.locked.includes(k)).length;
+ toast(kept||same?`Nouvelles places. ${kept?kept+' paire'+(kept>1?'s':'')+' de voisins gardée'+(kept>1?'s':''):''}${kept&&same?', ':''}${same?same+' élève'+(same>1?'s':'')+' à la même place':''}.`:'Nouvelles places : tout le monde a de nouveaux voisins.','Annuler',undo)};
+$('#pl-mix').onchange=e=>{S.ui.mix=e.target.checked;save()};
 $('#pl-clear').onclick=()=>{const p=plan();snap();const a={};p.locked.forEach(k=>{if(p.assign[k]) a[k]=p.assign[k]});p.assign=a;pick=null;save();renderPlan()};
 $('#pl-fill').onclick=()=>{const c=cls(), p=plan(c);snap();fillFree(c,p);save();renderPlan();toast('Placés aux places libres : les autres n\'ont pas bougé.','Annuler',undo)};
 $('#pl-lock').onclick=()=>{if(pick?.key){const k=pick.key;pick=null;toggleLock(k)}};
 // Sélecteur à deux choix : « Vue prof » (depuis le bureau, tableau en bas) / « Vue élèves » (tableau en haut).
 function setSeg(el,flip){$$('button',el).forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='desk')===!!flip))}
 $('#pl-flip').onclick=e=>{const b=e.target.closest('[data-v]');if(!b) return;S.ui.flip=b.dataset.v==='desk';save();renderPlan()};
-$('#pl-info').onclick=()=>{S.ui.info=!S.ui.info;save();renderPlan()};
-$('#pl-private').onclick=()=>$('#pl-info').click();
+/* Infos prof (profils, règles, réglages sensibles des groupes) : jamais enregistré, donc toujours masqué à l'ouverture. */
+function setInfo(on){
+ infoOn=on;
+ $$('[data-info]').forEach(b=>{b.setAttribute('aria-pressed',on);b.title=on?'Masquer les infos prof':'Afficher les infos prof'});
+ $$('[data-prof]').forEach(x=>x.hidden=!on);
+ if(on) $('#pl-leg details').open=true;else $('#pl-rules').checked=true;
+ if(S&&cur==="plan"&&cls()) renderPlan()}
+$$('[data-info]').forEach(b=>{
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="inf-x" d="M4 20 20 4"/></svg>Infos prof';
+ b.onclick=()=>setInfo(!infoOn)});
+setInfo(false);
 $('#pl-names').onchange=e=>{S.ui.names=e.target.value;save();renderPlan()};
 // Nouveau plan : on choisit sa salle (la salle par défaut est proposée, pas celle du plan affiché).
 $('#pl-new').onclick=()=>newPlan(S.defaultRoom);
@@ -1342,25 +1363,22 @@ $('#pl-ren').onclick=async()=>{const p=plan();const n=await promptDlg('Renommer 
 $('#pl-del').onclick=async()=>{const c=cls(), p=plan(c);if(c.plans.length<2) return;if(!await ask(`Supprimer le plan « ${p.name} » ?`,'Supprimer')) return;snap();c.plans=c.plans.filter(x=>x!==p);c.planId=c.plans[0].id;save();renderPlan()};
 
 /* projection et impression du plan */
-function planView(flip){
+function planView(){
  const c=cls(), p=plan(c), r=room(p.roomId);
- return {c,p,r,o:{mode:'show',flip,assign:p.assign,names:namer(c),info:false}}}
+ return {c,p,r,o:{mode:'show',flip:false,desk:true,assign:p.assign,names:namer(c),info:false}}}
 function projectPlan(){
- if(S.ui.info){S.ui.info=false;save()}
+ setInfo(false);
  $('#toast').hidden=true;pick=null;$('#pl-find').value='';renderPlan();
- let flip=false;const ov=$('#ov'), box=$('#ov-c');
- const draw=()=>{const v=planView(flip);$('#ov-t').textContent=`${v.c.name} · ${v.p.name}`;box.innerHTML='<div></div>';renderRoom(box.firstChild,v.r,{...v.o,crop:true,width:box.clientWidth-28,maxH:box.clientHeight-44,maxK:4});
-  setSeg($('#ov-f'),flip)};
- $('#ov-tools').innerHTML='<div class="seg2" id="ov-f" role="group" aria-label="Sens du plan"><button data-v="st">Vue élèves</button><button data-v="desk">Vue prof</button></div><button id="ov-fs">Plein écran</button><button id="ov-x" class="pri">Fermer</button>';
+ const ov=$('#ov'), box=$('#ov-c');
+ const draw=()=>{const v=planView();$('#ov-t').textContent=`${v.c.name} · ${v.p.name}`;box.innerHTML='<div></div>';renderRoom(box.firstChild,v.r,{...v.o,crop:true,width:box.clientWidth-28,maxH:box.clientHeight-44,maxK:4})};
+ $('#ov-tools').innerHTML='<button id="ov-fs">Plein écran</button><button id="ov-x" class="pri">Fermer</button>';
  ov.hidden=false;ov._draw=draw;draw();
- $('#ov-f').onclick=e=>{const b=e.target.closest('[data-v]');if(!b) return;flip=b.dataset.v==='desk';draw()};
  $('#ov-fs').onclick=()=>fullscreen(ov);
  $('#ov-x').onclick=closeOv;
  fullscreen(ov,true)}
 function fullscreen(el,quiet){try{const q=el.requestFullscreen?.();q?.then?.(()=>setTimeout(()=>el._draw?.(),150)).catch?.(()=>{if(!quiet) toast('Plein écran indisponible ici')})}catch(e){if(!quiet) toast('Plein écran indisponible ici')}}
 function closeOv(){
  const ov=$('#ov');
- if($('#ov-f')&&cur==='plan'&&cls()&&S.ui.info){S.ui.info=false;save();renderPlan()}
  ov.hidden=true;ov._draw=null;$('#ov-c').innerHTML='';if(document.fullscreenElement===ov) document.exitFullscreen?.().catch(()=>{})}
 addEventListener('fullscreenchange',()=>{const ov=$('#ov');if(!ov.hidden) setTimeout(()=>ov._draw?.(),120);if(cur==='ardoise') setTimeout(sizeCanvas,150)});
 function printDlg(all){if(portable&&!confirm("Une impression ou un PDF peut laisser une copie sur ce poste ou sur l’imprimante. Continuer ?"))return;if(all&&!cls()) all=false;
@@ -1382,7 +1400,7 @@ function doPrint(v,nf,all,bw){
  area.innerHTML=pages.map((g,i)=>`<div style="--cc:${g.c.col};${i?'break-before:page;':''}"><h1>${esc(g.c.name)}</h1><div class="ps"></div></div>`).join('');
  area.classList.toggle('bw',!!bw);
  area.style.cssText='display:block;position:absolute;left:-12000px;top:0;width:1060px;background:#fff;color:#000';
- $$('.ps',area).forEach((el,i)=>{const g=pages[i];renderRoom(el,g.r,{mode:'show',flip:g.fl,assign:g.p.assign,names:namer(g.c,nf?'full':S.ui.names),info:false,crop:true,width:1054,maxH:675,maxK:4})});
+ $$('.ps',area).forEach((el,i)=>{const g=pages[i];renderRoom(el,g.r,{mode:'show',flip:g.fl,assign:g.p.assign,names:namer(g.c,nf?'full':S.ui.names),info:false,crop:true,desk:true,width:1054,maxH:675,maxK:4})});
  if(skip.length) toast(`Pas imprimé${skip.length>1?'s':''}, aucun élève placé : ${skip.join(', ')}`);
  area.style.cssText='';document.body.classList.add('printing');
  const done=()=>document.body.classList.remove('printing');
@@ -1706,22 +1724,26 @@ function renderHasard(){
  $('#hz-roue').hidden=hzTab!=='roue';$('#hz-grp').hidden=hzTab!=='grp';$('#hz-ord').hidden=hzTab!=='ord';
  $('#wh-norep').checked=c.norep;
  if(groupClass!==c){
-  groupClass=c;const o=c.gopt||groupDefaults;grMode=o.mode;$('#gr-v').value=o.v;
+  groupClass=c;const o=c.gopt||groupDefaults;grMode=o.mode;$('#gr-'+grMode).value=o.v;
   for(const k of ['sep','mix','mot','bav'])$('#gr-'+k).checked=o[k]}
  if(hzTab==='roue'){drawWheel();updLeft()}
  grSum();renderGroups();renderOrder()}
 const groupDefaults={mode:'n',v:4,sep:true,mix:false,mot:true,bav:true};
 let grMode='n',groupClass=null;
+/* Deux cases liées : la dernière touchée (grMode) commande, l'autre se met à jour. */
 function grSum(){
- $$('#gr-mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===grMode));
- $('#gr-v').setAttribute('aria-label',grMode==='n'?'Nombre de groupes':'Élèves par groupe');
- const N=presents(cls()).length, v=Math.max(1,+$('#gr-v').value||1);
- if(!N){$('#gr-sum').textContent='Aucun élève présent';return}
- const k=grMode==='n'?Math.min(v,N):Math.ceil(N/v), a=Math.floor(N/k), b=Math.ceil(N/k);
- $('#gr-sum').textContent=`${k} groupe${k>1?'s':''} de ${a===b?a:a+' ou '+b} élève${b>1?'s':''}`}
-$('#gr-mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===grMode) return;const N=presents(cls()).length, v=Math.max(1,+$('#gr-v').value||1);grMode=b.dataset.m;if(N) $('#gr-v').value=Math.max(1,Math.round(N/v));grSum()};
-$('.step').onclick=e=>{const b=e.target.closest('[data-d]');if(!b) return;const i=$('#gr-v');i.value=clamp((+i.value||1)+ +b.dataset.d,1,30);grSum()};
-$('#gr-v').oninput=grSum;
+ const N=presents(cls()).length, i=$('#gr-'+grMode), o=$('#gr-'+(grMode==='n'?'s':'n')), v=Math.round(+i.value), out=$('#gr-sum');
+ if(!N){out.textContent='Aucun élève présent';return}
+ if(!(v>=1&&v<=60)){out.textContent='Entre un nombre de 1 à 60';o.setCustomValidity('');return}
+ const k=grMode==='n'?Math.min(v,N):Math.ceil(N/v), a=Math.floor(N/k), r=N%k;
+ o.value=grMode==='n'?Math.ceil(N/k):k;
+ const g=(n,t)=>`${n} groupe${n>1?'s':''} de ${t}`;
+ out.textContent=r?g(r,a+1)+' et '+g(k-r,a):g(k,a)+` élève${a>1?'s':''}`}
+$$('.step[data-m]').forEach(st=>{
+ const i=$('input',st);
+ st.onclick=e=>{const b=e.target.closest('[data-d]');if(!b) return;grMode=st.dataset.m;i.value=clamp((Math.round(+i.value)||1)+ +b.dataset.d,1,Math.max(1,Math.min(60,presents(cls()).length)));grSum()};
+ i.oninput=()=>{grMode=st.dataset.m;grSum()};
+ i.onfocus=()=>i.select()});
 const wheelList=c=>{const o=new Set(c.out||[]);return presents(c).filter(s=>!c.norep||!o.has(s.id))};
 function updLeft(){const c=cls(), L=wheelList(c);$('#wh-left').textContent=c.norep?`${L.length} élève${L.length>1?'s':''} encore à tirer · ${(c.out||[]).length} déjà passé${(c.out||[]).length>1?'s':''}`:`${L.length} élève${L.length>1?'s':''} sur la roue`}
 const WCOL=['#f2b632','#2f7fd6','#e07b1a','#1f8a7a','#cf3f35','#7b4fa6','#3d5a80','#c79a00'];
@@ -1771,7 +1793,7 @@ function makeGroups(c,ids,k,o){
  return best}
 function formGroups(c=cls()){
  if(!c) return;const ids=presents(c).map(s=>s.id);if(!ids.length){toast('Personne de présent');return}
- const o=c.gopt||groupDefaults, v=clamp(Math.round(+o.v||1),1,30), k=o.mode==='n'?Math.min(v,ids.length):Math.ceil(ids.length/v);
+ const o=c.gopt||groupDefaults, v=clamp(Math.round(+o.v||1),1,60), k=o.mode==='n'?Math.min(v,ids.length):Math.ceil(ids.length/v);
  c.groups=makeGroups(c,ids,k,o);save()}
 const GCOL=["#f97316","#2563eb","#16a34a","#9333ea","#db2777","#0891b2","#ca8a04","#dc2626","#4f46e5","#0d9488"];
 function missing(c,ids){const assigned=new Set(ids);return presents(c).map(s=>s.id).filter(id=>!assigned.has(id))}
@@ -1807,11 +1829,11 @@ groupBox.onclick=e=>{
  const b=e.target.closest('[data-member]');if(!b)return;const c=cls(),id=b.dataset.member;
  openDlg(`<div class="dl"><h2>Déplacer ${esc(b.textContent)}</h2><div class="row">${c.groups.map((g,i)=>`<button data-to="${i}" ${g.includes(id)?'disabled':''}>Groupe ${i+1}</button>`).join('')}</div><div class="row end"><button data-close>Annuler</button></div></div>`);
  dlg.querySelectorAll('[data-to]').forEach(t=>t.onclick=()=>{closeDlg();if(cls()===c)moveMember(id,+t.dataset.to)})};
-function renderGroups(){const c=cls();groupBox.innerHTML=c.groups?'<p class="hint">Glisse un prénom ou clique dessus pour le changer de groupe.</p>'+groupsHtml(c,activeGroups(c),false,true):'<p class="mut">Choisis le nombre de groupes puis « Former les groupes ». Seuls les présents sont répartis.</p>'}
+function renderGroups(){const c=cls();groupBox.innerHTML=c.groups?'<p class="hint">Glisse un prénom ou clique dessus pour le changer de groupe.</p>'+groupsHtml(c,activeGroups(c),false,true):'<p class="mut">Choisis le nombre de groupes ou d\'élèves par groupe, puis « Former les groupes ». Seuls les présents sont répartis.</p>'}
 function prepareGroups(c){
  if(!presents(c).length){toast('Personne de présent');return false}
  if(!$('#gr-f').reportValidity())return false;
- c.gopt={mode:grMode,v:clamp(+$('#gr-v').value||1,1,30),sep:$('#gr-sep').checked,mix:$('#gr-mix').checked,mot:$('#gr-mot').checked,bav:$('#gr-bav').checked};
+ c.gopt={mode:grMode,v:clamp(Math.round(+$('#gr-'+grMode).value)||1,1,60),sep:$('#gr-sep').checked,mix:$('#gr-mix').checked,mot:$('#gr-mot').checked,bav:$('#gr-bav').checked};
  formGroups(c);renderGroups();return true}
 $('#gr-f').onsubmit=e=>{e.preventDefault();prepareGroups(cls())};
 const groupsText=c=>{const nm=namer(c);return groupLists(c,activeGroups(c)).map(row=>row.title+' : '+row.ids.map(id=>nm.get(id)).join(', ')).join('\n')};
@@ -1869,7 +1891,7 @@ function wHead(w){
   signal:'<button data-a="sedit">Modifier</button>',text:'<button data-a="fsm" aria-label="Texte plus petit">A−</button><button data-a="fsp" aria-label="Texte plus grand">A+</button>',
   clock:`<button data-a="an" aria-pressed="${!!w.an}">Aiguilles</button>`,groups:'<button data-a="regen">Nouveaux groupes</button>',pick:'',steps:'<button data-a="sclr">Tout décocher</button>'}[w.type]||'';
  const t=WT[w.type]+((w.type==='pick'||w.type==='groups')&&c?' · '+esc(c.name):'');
- return `<div class="w-h" title="Double-clic pour agrandir ou réduire"><span class="w-t">${t}</span>${x}<button data-a="zoom" aria-label="Agrandir ou réduire" title="Agrandir ou réduire">⛶</button><button data-a="close" aria-label="Fermer ce widget">×</button></div>`}
+ return `<div class="w-h" title="Double-clic pour agrandir ou réduire"><span class="w-t">${t}</span>${x}<button data-a="zoom" aria-label="Agrandir ou réduire" title="Agrandir ou réduire"><svg class="zi" viewBox="0 0 24 24" aria-hidden="true"><path class="zi-a" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path class="zi-r" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button><button data-a="close" aria-label="Fermer ce widget">×</button></div>`}
 function wBody(w){
  const c=cls();
  switch(w.type){
@@ -2459,11 +2481,10 @@ function toolsMenu(id,label,items,anchor,tip){
   const r=b.getBoundingClientRect();
   pop.style.left=clamp(r.left,6,innerWidth-pop.offsetWidth-6)+'px';
   pop.style.top=(r.bottom+pop.offsetHeight+10<=innerHeight?r.bottom+5:Math.max(6,r.top-pop.offsetHeight-5))+'px'});
- pop.onclick=e=>{if(e.target.closest('button')&&id!=='view-tools')pop.hidePopover()};
+ pop.onclick=e=>{if(e.target.closest('button'))pop.hidePopover()};
  return b}
-toolsMenu('plan-tools','⋮',[$('#pl-new'),$('#pl-ren'),$('#pl-del')],$('#pl-new'),'Gérer le plan');
-toolsMenu('place-tools','Placer ▾',[$('#pl-auto'),$('#pl-rand'),$('#pl-clear')],$('#pl-auto')).classList.add('pri');
-toolsMenu('view-tools','Affichage ▾',[$('#pl-flip'),$('#pl-info'),$('#pl-names')],$('#pl-flip'));
+const nmLab=document.createElement('label');nmLab.className='fld';nmLab.append('Noms ',$('#pl-names'));
+toolsMenu('plan-tools','⋮',[$('#pl-new'),$('#pl-ren'),$('#pl-clear'),nmLab,$('#pl-del')],$('#pl-new'),'Gérer le plan et les noms');
 toolsMenu('room-tools','Gérer la salle ▾',[$('#rm-name').closest('label'),$('#rm-def'),$('#rm-dup'),$('#rm-del')],$('#rm-def'));
 const roomHelp=$('#rm-sens').closest('p');
 roomHelp.append(' Ctrl + clic ou rectangle sur le sol pour sélectionner plusieurs meubles. Ctrl + D pour dupliquer. Le cadenas bloque le déplacement.');
