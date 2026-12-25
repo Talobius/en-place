@@ -146,7 +146,7 @@ main.full{padding:0;max-width:none}
  radial-gradient(circle,#778a9eb3 1px,transparent 1.35px) calc(-10px * var(--k)) calc(-10px * var(--k))/calc(20px * var(--k)) calc(20px * var(--k)),
  linear-gradient(180deg,#fdfcf9,#f6f2ea)}
 #rm-stage.dots .m-edit.flip{background-position:calc(100% + 50px * var(--k)) calc(100% + 50px * var(--k)),calc(100% + 10px * var(--k)) calc(100% + 10px * var(--k)),center}
-#rm-grid{display:inline-flex;align-items:center;gap:7px}
+#rm-grid,#rm-align{display:inline-flex;align-items:center;gap:7px}
 #rm-grid::before{content:"";width:15px;height:15px;background:radial-gradient(circle,currentColor 1.3px,transparent 1.6px) 0 0/5px 5px}
 .room.crop{margin:0 auto;border-radius:16px;box-shadow:0 0 0 1px #e4dccb,0 8px 26px rgba(30,41,59,.10)}
 .wall{position:absolute}
@@ -242,9 +242,10 @@ main.full{padding:0;max-width:none}
 .cmpd{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cmpd>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.cmpd h3{margin:0 0 4px;font-size:15px}.cmpd p{margin:6px 0 0;font-size:13.5px}
 @media (max-width:600px){.cmpd{grid-template-columns:1fr}}
 /* lignes repères pendant le déplacement d'un meuble */
-.guide{position:absolute;z-index:30;pointer-events:none;background:#e11d74}
-.guide.v{top:0;bottom:0;width:2px;margin-left:-1px}
-.guide.h{left:0;right:0;height:2px;margin-top:-1px}
+.guide{position:absolute;z-index:30;pointer-events:none;background:var(--sel);box-shadow:0 0 0 1px #ffffffb3}
+.guide::before,.guide::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--sel);box-shadow:0 0 0 1px white;transform:translate(-50%,-50%)}
+.guide::before{left:1px;top:1px}
+.guide::after{left:calc(100% - 1px);top:calc(100% - 1px)}
 .ed .seat{cursor:pointer}
 .ghost-d{position:fixed;z-index:1000;pointer-events:none;background:#fff;color:var(--ink);font:600 16px var(--fb);padding:8px 16px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shD),inset 0 3px 0 var(--cc);transform:translate(-50%,-70%) rotate(-2deg)}
 
@@ -489,7 +490,46 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
  @page{size:A4 landscape;margin:9mm}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-#rm-selt.fix{display:inline-block;width:9.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-sidebar .rml{max-height:clamp(150px,27vh,350px);overflow:auto;padding:3px;margin:-3px -3px 12px}
+.rm-sidebar #rm-new{width:100%}
+.rm-heading{display:grid;min-width:100px;flex:1;gap:2px}
+.rm-heading strong{font-size:18px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.rm-heading small{font-size:13px;color:var(--mut)}
+.rm-view #room-help{border-radius:50%;width:34px;min-height:34px;padding:0}
+#room-tools-pop .fld{justify-content:space-between}
+#room-tools-pop input{min-width:0;max-width:155px}
+.rm-add{border-top:1px solid var(--line);padding-top:12px;gap:10px;margin-bottom:16px}
+.rm-set{display:flex;flex-wrap:wrap;max-width:100%}
+.rm-set button{font-size:14px;padding:0 10px;min-height:37px;border-radius:0;margin-left:-1px;box-shadow:none}
+.rm-set button:first-child{border-radius:11px 0 0 11px;margin-left:0}
+.rm-set button:last-child{border-radius:0 11px 11px 0}
+.rm-set button:hover,.rm-set button:focus-visible{z-index:1}
+.rm-edit.bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.rm-edit #rm-selt,.rm-edit #fix-item{grid-column:1/-1}
+.rm-edit #rm-selt.fix{font-size:16px;color:var(--ink);font-weight:800}
+.rm-edit.bar button{font-size:14px;padding:0 3px;min-height:37px}
+.rm-edit.unselected button{display:none}
+@media(min-width:901px) and (max-width:1160px){
+ .sl{grid-template-columns:244px minmax(0,1fr);gap:12px}
+ .rm-work .bar{gap:6px}
+ .rm-work .bar button{font-size:13px;padding:0 7px}
+ .rm-edit.bar button{font-size:13px}
+}
+@media(max-width:900px){
+ .rm-sidebar{order:1;display:flex;flex-direction:column}
+ .rm-sidebar .rm-edit.bar{order:-1;margin:0 0 12px;border:0;border-bottom:1px solid var(--line);padding:0 0 12px}
+ .rm-sidebar .rm-edit.unselected{display:none}
+ .rm-sidebar .rml{max-height:108px}
+ .rm-edit.bar{display:flex;flex-wrap:wrap}
+ .rm-edit.bar button{padding:0 10px}
+}
+@media(max-width:620px){
+ .rm-heading{flex-basis:100%}
+ .rm-set button{font-size:13px;padding:0 6px}
+ .rm-view #room-help{order:-1}
+ .rm-view .rm-heading{order:-2}
+ .rm-add .lbl{width:100%}
+}
 /* Commandes secondaires */
 .tx{overflow-wrap:anywhere;justify-content:safe center}
 .w-h .w-t{min-width:0}
@@ -708,28 +748,31 @@ dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(3px)}
 
 <section id="v-salles" class="view" hidden>
   <div class="sl">
-    <aside class="card"><h2>Salles</h2><div id="rm-list" class="rml"></div><button id="rm-new" class="pri">Nouvelle salle</button>
-      <div class="rma"><button id="rm-use" class="pri" hidden>Utiliser pour mes plans</button><button id="rm-def">Salle par défaut</button><button id="rm-dup">Dupliquer la salle</button><button id="rm-del" class="warn">Supprimer la salle</button></div></aside>
-    <div class="card">
-      <div class="bar">
-        <label class="fld grow">Nom <input id="rm-name" autocomplete="off"></label>
-        <label class="fld">Largeur (cm) <input id="rm-w" type="number" min="300" max="2000" step="10" style="width:100px"></label>
-        <label class="fld">Profondeur (cm) <input id="rm-h" type="number" min="300" max="2000" step="10" style="width:100px"></label>
-        <button id="rm-grid" type="button" aria-pressed="false" aria-controls="rm-stage" title="Afficher ou masquer les points tous les 20 cm, avec un repère plus marqué chaque mètre">Grille</button>
-        <div class="seg2" id="rm-flip" role="group" aria-label="Sens de la salle"><button data-v="desk" title="Comme tu vois la classe depuis ton bureau : tableau en bas">Vue prof</button><button data-v="st" title="Comme les élèves voient la salle : tableau en haut">Vue élèves</button></div>
-      </div>
-      <div class="bar"><span class="lbl">Ajouter</span>
-        <button data-new="table:1" title="Table d'une place">1 place</button><button data-new="table:2" title="Table de deux places">2 places</button><button data-new="table:4" title="Table de quatre places">4 places</button><button data-new="block:4">Îlot de 4</button><button data-new="block:6">Îlot de 6</button><button data-new="round:6" title="Table ronde de six places">Ronde</button><button data-new="desk">Bureau</button>
-        <button data-newop="win">Fenêtre</button><button data-newop="door">Porte</button>
-      </div>
-      <div class="bar"><span class="lbl" id="rm-selt">Clique une table pour la modifier</span>
+    <aside class="card rm-sidebar"><h2>Salles</h2><div id="rm-list" class="rml"></div><button id="rm-new" class="pri">Nouvelle salle</button>
+      <div class="rma"><button id="rm-use" class="pri" hidden>Utiliser pour mes plans</button><button id="rm-def">Salle par défaut</button><button id="rm-dup">Dupliquer la salle</button><button id="rm-del" class="warn">Supprimer la salle</button></div>
+      <div class="bar rm-edit"><span class="lbl" id="rm-selt">Clique une table pour la modifier</span>
         <button id="fix-item" hidden>Verrouiller</button>
         <button data-layout="row" hidden>En ligne</button><button data-layout="column" hidden>En colonne</button>
         <button data-layout="x" hidden title="Répartir horizontalement">Espacer ↔</button><button data-layout="y" hidden title="Répartir verticalement">Espacer ↕</button>
         <button id="it-rot45" disabled title="Tourner de 45° (molette sur la table sélectionnée ou Maj + R)">↻ 45°</button><button id="it-rot" disabled title="Tourner d'un quart de tour (R)">↻ 90°</button><button id="it-minus" disabled>− 1 place</button><button id="it-plus" disabled>+ 1 place</button><button id="it-dup" disabled>Dupliquer</button><button id="it-del" disabled class="warn">Enlever</button>
       </div>
+</aside>
+    <div class="card rm-work">
+      <div class="bar rm-view">
+        <div class="rm-heading"><strong id="rm-title"></strong><small id="rm-size"></small></div>
+        <label class="fld grow">Nom <input id="rm-name" autocomplete="off"></label>
+        <label class="fld">Largeur (cm) <input id="rm-w" type="number" min="300" max="2000" step="10" style="width:100px"></label>
+        <label class="fld">Profondeur (cm) <input id="rm-h" type="number" min="300" max="2000" step="10" style="width:100px"></label>
+        <button id="rm-grid" type="button" aria-pressed="false" aria-controls="rm-stage" title="Afficher ou masquer les points tous les 20 cm, avec un repère plus marqué chaque mètre">Grille</button>
+        <button id="rm-align" type="button" aria-pressed="true" aria-controls="rm-stage" title="Ralentis pour aimanter la table. Maintiens Alt pour la libérer."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h6v10a3 3 0 0 0 6 0V3h6v10a9 9 0 0 1-18 0Z M3 8h6m6 0h6"/></svg>Aimantation</button>
+        <div class="seg2" id="rm-flip" role="group" aria-label="Sens de la salle"><button data-v="desk" title="Comme tu vois la classe depuis ton bureau : tableau en bas">Vue prof</button><button data-v="st" title="Comme les élèves voient la salle : tableau en haut">Vue élèves</button></div>
+      </div>
+      <div class="bar rm-add" role="group" aria-label="Ajouter du mobilier"><span class="lbl">Ajouter</span><div class="rm-set">
+        <button data-new="table:1" title="Table d'une place">1 place</button><button data-new="table:2" title="Table de deux places">2 places</button><button data-new="table:4" title="Table de quatre places">4 places</button></div><div class="rm-set"><button data-new="block:4">Îlot de 4</button><button data-new="block:6">Îlot de 6</button><button data-new="round:6" title="Table ronde de six places">Ronde</button><button data-new="desk">Bureau</button>
+        </div><div class="rm-set"><button data-newop="win">Fenêtre</button><button data-newop="door">Porte</button></div>
+      </div>
       <div class="stage ed" id="rm-stage"></div>
-      <p class="hint"><b id="rm-sens"></b> Glisse les tables : une ligne rose apparaît quand une table s'aligne sur une autre (bord ou milieu) ou sur le milieu de la salle, et elle s'y cale (maintiens Alt pour la placer librement). Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Sélectionne une table puis tourne la molette dessus pour la faire pivoter de 45° dans un sens ou dans l’autre. Les flèches la déplacent, R la tourne de 90° et Suppr l’enlève.</p>
+      <p class="hint"><b id="rm-sens"></b> L’aimantation est active à l’ouverture. Ralentis près d’une rangée ou d’une colonne pour t’y caler. Éloigne la table pour la libérer. Les traits bleus relient les centres ou les bords alignés. Maintiens Alt pour déplacer librement. Glisse les fenêtres et les portes le long des murs, ou vers un autre mur ; clique dessus pour les élargir ou les enlever. Clique sur une place pour la condamner : personne n'y sera placé. Sélectionne une table puis tourne la molette dessus pour la faire pivoter de 45° dans un sens ou dans l’autre. Les flèches la déplacent, R la tourne de 90° et Suppr l’enlève.</p>
     </div>
   </div>
 </section>
@@ -2146,6 +2189,7 @@ function multiOp(op,list){
 function renderSalles(){
  const r=curRoom();selRoom=r.id;if(selItem&&!r.items.some(i=>i.id===selItem)) selItem=null;if(selOp&&!r.op.some(o=>o.id===selOp)) selOp=null;
  $('#rm-list').innerHTML=S.rooms.map(x=>`<button class="rm${x.id===r.id?' on':''}" data-id="${x.id}">${mini(x)}<span><b>${esc(x.name)}</b><small>${seatCount(x)} places${x.id===S.defaultRoom?' · par défaut':''}${roomUsers(x).length?'<br>Plans : '+esc(roomUsers(x).join(', ')):'<br><i>Aucun plan</i>'}</small></span></button>`).join('');
+ $('#rm-title').textContent=r.name;$('#rm-size').textContent=r.w+' × '+r.h+' cm';
  $('#rm-name').value=r.name;$('#rm-w').value=r.w;$('#rm-h').value=r.h;
  $('#rm-use').hidden=!plansElsewhere(r).length;
  $('#rm-def').disabled=r.id===S.defaultRoom;$('#rm-def').textContent=r.id===S.defaultRoom?'Salle par défaut':'En faire la salle par défaut';$('#rm-del').disabled=S.rooms.length<2;
@@ -2180,7 +2224,7 @@ function markOverlaps(r){
  $('#rm-alert').hidden=!ids.size}
 function drawRoomStage(r){const st=$('#rm-stage');setSeg($('#rm-flip'),S.ui.flip);
  $('#rm-sens').textContent=S.ui.flip?'Vue prof : la salle est vue depuis ton bureau (tableau en bas), dans le même sens que ton plan.':'Vue élèves : la salle est vue depuis le fond (tableau en haut), dans le même sens que ton plan.';
- renderRoom(st,r,{mode:'edit',flip:S.ui.flip,sel:selItem,selOp,maxH:Math.max(420,innerHeight-st.getBoundingClientRect().top-scrollY-30)});drawSelection();st.insertAdjacentHTML("beforeend",'<span role="status" id="rm-alert" hidden>Chevauchement de meubles</span>');markOverlaps(r)}
+ renderRoom(st,r,{mode:'edit',minK:innerWidth<=620 ? .34 : .5,flip:S.ui.flip,sel:selItem,selOp,maxH:Math.max(420,innerHeight-st.getBoundingClientRect().top-scrollY-30)});drawSelection();st.insertAdjacentHTML("beforeend",'<span role="status" id="rm-alert" hidden>Chevauchement de meubles</span>');markOverlaps(r)}
 $('#rm-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b) return;selRoom=b.dataset.id;selItem=null;selOp=null;renderSalles()});
 $$('[data-newop]').forEach(b=>b.onclick=()=>{
  // Nouvelle ouverture : sur le mur de droite pour une porte, de gauche pour une fenêtre, à un endroit libre si possible.
@@ -2196,7 +2240,7 @@ function opOp(op){
  opFit(r,o);save();renderSalles()}
 $('#rm-name').oninput=e=>{
  const r=curRoom();beginTextEdit(e.target);r.name=e.target.value.trim()||'Salle';
- const b=$('#rm-list .on b');if(b)b.textContent=r.name;save()};
+ const b=$('#rm-list .on b');if(b)b.textContent=r.name;$('#rm-title').textContent=r.name;save()};
 $('#rm-name').onchange=e=>e.target.value=curRoom().name;
 ['rm-w','rm-h'].forEach(id=>$('#'+id).addEventListener('change',()=>{
  const r=curRoom();snap();r.w=clamp(+$('#rm-w').value||r.w,300,2000);r.h=clamp(+$('#rm-h').value||r.h,300,2000);
@@ -2236,6 +2280,61 @@ $('#rm-stage').addEventListener('wheel',e=>{
  if(!e.deltaMode&&Math.abs(wheelSum)<32)return;
  wheelSum=0;itemOp('rot45',Math.sign(delta))
 },{passive:false});
+// Repères temporaires. Le choix reste indépendant de la grille et des données de classe.
+const alignButton=$('#rm-align');
+alignButton.onclick=()=>alignButton.setAttribute('aria-pressed',alignButton.getAttribute('aria-pressed')!=='true');
+// La vitesse et le verrou sont propres à chaque axe. Glisser le long d'une
+// rangée ne doit pas faire décrocher la hauteur pendant le mouvement.
+function alignAxis(raw,size,across,span,limit,vertical,refs,k,speed,previous){
+ const radius=8-4*clamp((speed-.12)/.65,0,1);
+ const free=clamp(Math.round(raw),0,Math.max(0,limit-size));
+ let best=null;
+ for(const b of refs){
+  const [lo,hi,start,end]=vertical?[b.l,b.r,b.t,b.b]:[b.t,b.b,b.l,b.r];
+  const gap=Math.max(start-across-span,across-end);
+  // Même milieu ou bords homologues. Sur la même rangée, autoriser le contact.
+  const pairs=gap>=-0.5?[[size/2,(lo+hi)/2],[0,lo],[size,hi]]:[[size,lo],[0,hi]];
+  for(const [offset,line] of pairs){
+   const value=Math.round(line-offset),dist=Math.abs(raw-value)*k;
+   const held=previous?.line===line&&previous.value===value;
+   if(dist>(held?radius+4:radius)||value<0||value+size>limit)continue;
+   const score=dist+Math.min(3,Math.max(0,gap)*k/80)-(held?5:0);
+   if(!best||score<best.score)best={value,line,score,offset,start,end,contact:gap<-.5}
+  }
+ }
+ if(!best||best.contact)return best||{value:free};
+ // Une seule référence par côté, sur la même ligne, sans traverser les plateaux.
+ let before=null,after=null;
+ for(const b of refs){
+  const [lo,hi,start,end]=vertical?[b.l,b.r,b.t,b.b]:[b.t,b.b,b.l,b.r];
+  const line=best.offset===0?lo:best.offset===size?hi:(lo+hi)/2;
+  if(line!==best.line)continue;
+  if(end<=across&&(!before||end>before.end))before={line,start,end};
+  if(start>=across+span&&(!after||start<after.start))after={line,start,end}
+ }
+ return {...best,segments:[before,after].filter(Boolean)}
+}
+function drawGuide(rm,r,k,vertical,hit,from,to){
+ if(hit.line==null)return;
+ if(hit.segments){for(const s of hit.segments)drawGuide(rm,r,k,vertical,s,from,to);return}
+ let a,b;
+ if(hit.contact){a=Math.max(from,hit.start);b=Math.min(to,hit.end)}
+ else if(hit.end<=from){a=hit.end;b=from}
+ else if(hit.start>=to){a=to;b=hit.start}
+ else return;
+ if((b-a)*k<3)return;
+ let line=hit.line;
+ if(S.ui.flip){
+  line=(vertical?r.w:r.h)-line;
+  const length=vertical?r.h:r.w;
+  [a,b]=[length-b,length-a]
+ }
+ const n=document.createElement('i');n.className='guide '+(vertical?'v':'h');
+ const pos=line*k-1;
+ Object.assign(n.style,{left:(vertical?pos:a*k)+'px',top:(vertical?a*k:pos)+'px',
+  width:(vertical?2:(b-a)*k)+'px',height:(vertical?(b-a)*k:2)+'px'});
+ rm.append(n)
+}
 let mv=null;
 let om=null;
 $('#rm-stage').addEventListener('pointerdown',e=>{
@@ -2255,7 +2354,7 @@ $('#rm-stage').addEventListener('pointerdown',e=>{
  if(!selection.has(it.id))selection=new Set([it.id]);
  const group=r.items.filter(i=>selection.has(i.id));
  if(group.some(i=>i.fixed)){choose(group.map(i=>i.id));return}
- mv={group,orig:group.map(i=>[i.x,i.y]),bounds:groupBounds(group),it,el,r,k,x:e.clientX,y:e.clientY,ix:it.x,iy:it.y,moved:false,seat:e.target.closest('.seat')};e.preventDefault()});
+ mv={group,orig:group.map(i=>[i.x,i.y]),bounds:groupBounds(group),it,el,r,k,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,lastTime:e.timeStamp,refs:alignButton.getAttribute("aria-pressed")==="true"?r.items.filter(o=>!selection.has(o.id)).map(o=>groupBounds([o])):[],moved:false,seat:e.target.closest('.seat')};e.preventDefault()});
 addEventListener('pointermove',e=>{
  if(boxDrag){
   const {box,x,y}=boxDrag,l=Math.min(x,e.clientX),t=Math.min(y,e.clientY),w=Math.abs(e.clientX-x),h=Math.abs(e.clientY-y);
@@ -2272,23 +2371,34 @@ addEventListener('pointermove',e=>{
   om.rm=$('#rm-stage .room');return}
  if(!mv) return;const dx=e.clientX-mv.x, dy=e.clientY-mv.y;
  if(!mv.moved){if(Math.hypot(dx,dy)<5) return;mv.moved=true;snap();selItem=mv.it.id;mv.el.classList.add('sel')}
- const g=geom(mv.it), sg=S.ui.flip?-1:1, R=mv.r;
- if(mv.group.length>1){
-  const b=mv.bounds,dx1=clamp(Math.round(sg*dx/mv.k/10)*10,-b.l,R.w-b.r),dy1=clamp(Math.round(sg*dy/mv.k/10)*10,-b.t,R.h-b.b);
-  mv.group.forEach((i,j)=>{i.x=mv.orig[j][0]+dx1;i.y=mv.orig[j][1]+dy1});drawRoomStage(R);return}
- // Repères d'alignement (comme dans Word) : bords et milieux des autres meubles, et milieu de la salle. Alt : sans aimant.
- const snapAx=(raw,size,ax)=>{const tol=9/mv.k, me=[0,size/2,size];let best=null;
-  if(!e.altKey){const T=[ax==='x'?R.w/2:R.h/2];
-   R.items.forEach(o=>{if(o===mv.it) return;const q=geom(o), a=ax==='x'?o.x:o.y, L=ax==='x'?q.w:q.h;T.push(a,a+L/2,a+L)});
-   for(const t of T) me.forEach(m=>{const d=Math.abs(raw+m-t);if(d<tol&&(!best||d<best.d)) best={d,v:t-m,line:t}})}
-  return best?{v:best.v,line:best.line}:{v:Math.round(raw/10)*10,line:null}};
- const sx=snapAx(mv.ix+sg*dx/mv.k,g.w,'x'), sy=snapAx(mv.iy+sg*dy/mv.k,g.h,'y');
- mv.it.x=clamp(Math.round(sx.v),0,Math.max(0,R.w-g.w));mv.it.y=clamp(Math.round(sy.v),0,Math.max(0,R.h-g.h));
- const rm=mv.el.closest('.room');rm.querySelectorAll('.guide').forEach(n=>n.remove());
- const guide=(ax,t)=>{const n=document.createElement('i');n.className='guide '+ax;const px=(S.ui.flip?(ax==='v'?R.w:R.h)-t:t)*mv.k;n.style[ax==='v'?'left':'top']=px+'px';rm.appendChild(n)};
- if(sx.line!=null&&mv.it.x===Math.round(sx.v)) guide('v',sx.line);if(sy.line!=null&&mv.it.y===Math.round(sy.v)) guide('h',sy.line);
- const bx=mv.it.x+g.ix, by=mv.it.y+g.iy;
- mv.el.style.left=(S.ui.flip?mv.r.w-bx-g.iw:bx)*mv.k+'px';mv.el.style.top=(S.ui.flip?mv.r.h-by-g.ih:by)*mv.k+'px';markOverlaps(mv.r)});
+ clearTimeout(mv.settle);
+ const drag=mv;
+ moveFurniture(e);
+ // Un bref arrêt après un mouvement rapide permet de viser sans micro-mouvement.
+ if(mv.refs.length&&!e.altKey)mv.settle=setTimeout(()=>{if(mv===drag)moveFurniture(e)},90)
+});
+function moveFurniture(e){
+ const dx=e.clientX-mv.x,dy=e.clientY-mv.y;
+ const {r:R,k,bounds:b,group,orig}=mv,sg=S.ui.flip?-1:1;
+ const x=b.l+sg*dx/k,y=b.t+sg*dy/k,w=b.r-b.l,h=b.b-b.t,refs=e.altKey?[]:mv.refs;
+ const dt=Math.max(8,e.timeStamp-mv.lastTime);
+ const vx=Math.abs(e.clientX-mv.lastX)/dt,vy=Math.abs(e.clientY-mv.lastY)/dt;
+ mv.lastX=e.clientX;mv.lastY=e.clientY;mv.lastTime=e.timeStamp;
+ const sx=alignAxis(x,w,y,h,R.w,true,refs,k,vx,mv.snapX);
+ const sy=alignAxis(y,h,x,w,R.h,false,refs,k,vy,mv.snapY);
+ mv.snapX=sx;mv.snapY=sy;
+ group.forEach((it,j)=>{it.x=orig[j][0]+sx.value-b.l;it.y=orig[j][1]+sy.value-b.t});
+ if(group.length>1)drawRoomStage(R);
+ else{
+  const g=geom(mv.it),bx=mv.it.x+g.ix,by=mv.it.y+g.iy;
+  mv.el.style.left=(S.ui.flip?R.w-bx-g.iw:bx)*k+'px';mv.el.style.top=(S.ui.flip?R.h-by-g.ih:by)*k+'px';
+  markOverlaps(R)
+ }
+ const rm=$('#rm-stage .room');
+ rm.querySelectorAll('.guide').forEach(n=>n.remove());
+ drawGuide(rm,R,k,true,sx,sy.value,sy.value+h);
+ drawGuide(rm,R,k,false,sy,sx.value,sx.value+w)
+}
 addEventListener('pointerup',()=>{
  if(boxDrag){const b=boxDrag;boxDrag=null;b.box.remove();choose(b.ids||b.keep);return}
  if(om){if(om.moved)save();om=null;renderSalles();return}
@@ -2562,10 +2672,11 @@ function toolsMenu(id,label,items,anchor,tip){
  return b}
 const nmLab=document.createElement('label');nmLab.className='fld';nmLab.append('Noms ',$('#pl-names'));
 toolsMenu('plan-tools','⋮',[$('#pl-new'),$('#pl-ren'),$('#pl-clear'),nmLab,$('#pl-del')],$('#pl-new'),'Gérer le plan et les noms');
-toolsMenu('room-tools','Gérer la salle ▾',[$('#rm-name').closest('label'),$('#rm-def'),$('#rm-dup'),$('#rm-del')],$('#rm-def'));
+toolsMenu('room-tools','Gérer la salle ▾',[$('#rm-name').closest('label'),$('#rm-w').closest('label'),$('#rm-h').closest('label'),$('#rm-def'),$('#rm-dup'),$('#rm-del')],$('#rm-def'));
 const roomHelp=$('#rm-sens').closest('p');
 roomHelp.append(' Ctrl + clic ou rectangle sur le sol pour sélectionner plusieurs meubles. Ctrl + D pour dupliquer. Le cadenas bloque le déplacement.');
-toolsMenu('room-help','?', [roomHelp],$('#rm-grid'),'Aide au placement');
+const helpButton=toolsMenu('room-help','?', [roomHelp],$('#rm-grid'),'Aide au placement');
+$('#rm-flip').after(helpButton);
 function findStudent(){
  const q=nrm($('#pl-find').value),c=cls();if(!c)return;
  const ids=new Set(c.students.filter(s=>q&&[full(s),s.last+' '+pre(s),s.first].some(x=>nrm(x).includes(q))).map(s=>s.id));

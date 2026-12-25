@@ -28,7 +28,7 @@ Depuis les sources du dépôt, vous pouvez aussi ouvrir **index.html** directeme
 
 | Onglet | Que faire en premier ? |
 | --- | --- |
-| **Salles** | Réglez les dimensions en centimètres. Ajoutez tables, îlots, bureau, portes et fenêtres. Activez **Grille** pour afficher des points tous les 20 cm et des repères chaque mètre. |
+| **Salles** | Réglez les dimensions dans **Gérer la salle**. Ajoutez tables, îlots, bureau, portes et fenêtres. Activez **Grille** pour afficher des points tous les 20 cm et des repères chaque mètre. Le bouton **Aimantation** est activé à chaque ouverture. Cliquez dessus pour le désactiver. Ralentissez près d’une rangée ou d’une colonne pour aligner les meubles, puis écartez-les pour les libérer. Maintenez **Alt** pour suspendre cette aide. |
 | **Élèves** | Importez un export Pronote ou collez une liste avec un élève par ligne. Vérifiez l’aperçu, puis indiquez les contraintes utiles au placement. |
 | **Plan de classe** | Choisissez la salle, cliquez sur **Placer** (cochez « Nouveaux voisins » pour éviter les places et les voisins d’avant) et faites glisser un élève sur un autre pour les échanger. Un double-clic épingle une place pour le prochain placement. |
 | **Hasard** | Décochez les absents du jour avant de lancer la roue, de former les groupes ou de générer un ordre de passage. |
